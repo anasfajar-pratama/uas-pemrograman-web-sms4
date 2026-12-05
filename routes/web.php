@@ -44,6 +44,9 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
     Route::get('/mahasiswa/{id}',    [DosenController::class, 'detailMahasiswa'])->name('detail');
     Route::get('/export-csv',        [DosenController::class, 'exportCsv'])->name('export');
 
+    Route::get('/password',                  [DosenController::class, 'passwordIndex'])->name('password.index');
+    Route::put('/mahasiswa/{id}/password',   [DosenController::class, 'updatePassword'])->name('password.update');
+
     Route::prefix('ujian')->name('ujian.')->group(function () {
         Route::get('/',                  [DosenExamController::class, 'index'])->name('index');
         Route::get('/create',            [DosenExamController::class, 'create'])->name('create');

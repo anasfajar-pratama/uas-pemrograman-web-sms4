@@ -8,6 +8,7 @@ use App\Models\ExamSession;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 
 class DosenController extends Controller
 {
@@ -64,6 +65,33 @@ class DosenController extends Controller
             'totalEstimated',
             'maxTotal'
         ));
+    }
+
+    public function passwordIndex()
+    {
+        $mahasiswas = User::where('role', 'mahasiswa')
+            ->orderBy('name')
+            ->get();
+
+        return view('dosen.password', compact('mahasiswas'));
+    }
+
+    public function updatePassword(Request $request, int $id)
+    {
+        $mahasiswa = User::where('role', 'mahasiswa')->findOrFail($id);
+
+        $request->validate([
+            'password' => ['required', 'confirmed', Password::min(6)],
+        ], [
+            'password.required'  => 'Password baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min'       => 'Password minimal 6 karakter.',
+        ]);
+
+        $mahasiswa->update(['password' => $request->password]);
+
+        return redirect()->route('dosen.password.index')
+            ->with('success', "Password mahasiswa \"{$mahasiswa->name}\" berhasil diubah.");
     }
 
     public function exportCsv()

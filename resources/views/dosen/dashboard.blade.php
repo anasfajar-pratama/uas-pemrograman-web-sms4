@@ -18,6 +18,13 @@
                 </svg>
                 Kelola Ujian
             </a>
+            <a href="{{ route('dosen.password.index') }}"
+               class="text-sm bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+                Ubah Password
+            </a>
             <a href="{{ route('dosen.export') }}"
                class="text-sm bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,14 +120,18 @@
                             @endif
                         </td>
                         <td class="px-5 py-3">
-                            @if($session)
-                            <a href="{{ route('dosen.detail', ['id' => $mhs->id, 'exam_id' => $session->exam_id]) }}"
-                               class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
-                                Lihat Jawaban
-                            </a>
-                            @else
-                            <span class="text-xs text-gray-400">—</span>
-                            @endif
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if($session)
+                                <a href="{{ route('dosen.detail', ['id' => $mhs->id, 'exam_id' => $session->exam_id]) }}"
+                                   class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
+                                    Lihat Jawaban
+                                </a>
+                                @endif
+                                <a href="{{ route('dosen.password.index') }}#mhs-{{ $mhs->id }}"
+                                   class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg transition font-semibold">
+                                    Ubah Password
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     @empty

@@ -22,7 +22,14 @@
       "Shell(del:*)",
       "Shell(php -l database/seeders/Ase12ExamSeeder.php)",
       "Shell(php artisan tinker --execute=\"$e=App\\Models\\Exam::withCount('questions')->where('code','UAS-ASE12')->first(); echo 'ID='.$e->id.' KODE='.$e->code.' SOAL='.$e->questions_count.' AKTIF='.($e->is_active?1:0).' DURASI='.$e->duration_minutes.PHP_EOL; echo App\\Models\\Exam::withCount('questions')->get()->map(fn($x)=>$x->id.' | '.$x->code.' | '.$x->name.' | '.$x->questions_count.' soal')->implode(PHP_EOL);\")",
-      "Shell(php scratch-render.php)"
+      "Shell(php scratch-render.php)",
+      "Shell(php -l app/Http/Controllers/DosenController.php)",
+      "Shell(php artisan route:list --path=dosen/password)",
+      "Shell(php artisan route:list --path=dosen/mahasiswa)",
+      "Shell(php scratch-test-password.php)",
+      "Shell(php artisan view:clear)",
+      "Shell(php artisan view:cache)",
+      "Shell(git:*)"
     ],
     "deny": [],
     "defaultMode": "default"
