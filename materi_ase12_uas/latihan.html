@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Array — Prediksi, Debug, Trace &amp; Studi Kasus</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --surface:#ffffff;
+    --ink:#101828;
+    --muted:#5b657b;
+    --brand:#3d3ab8;
+    --brand-2:#6366f1;
+    --brand-soft:#eef0ff;
+    --accent:#f59e0b;
+    --border:#e4e7ef;
+    --code:#0e1526;
+    --ok:#0f766e;
+    --warn-bg:#fff8e6;
+    --warn-border:#f3d48b;
+    --note-bg:#eef4ff;
+    --note-border:#c7d7fe;
+    --shadow:0 12px 34px rgba(16,24,40,.07);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.68;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px;padding-left:1.25rem}
+  li{margin:6px 0}
+  strong{color:#0b1220}
+  code{overflow-wrap:anywhere}
+
+  #readingBar{
+    position:fixed;top:0;left:0;height:3px;width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--brand-2));
+    z-index:999;transition:width .08s linear;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;padding:66px 24px 58px;
+    background:
+      radial-gradient(1100px 520px at 82% -20%,rgba(99,102,241,.55),transparent 62%),
+      radial-gradient(700px 400px at 8% 110%,rgba(245,158,11,.16),transparent 60%),
+      linear-gradient(135deg,#080d1f 0%,#151a3f 52%,#2a2f7a 100%);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 70% 20%,#000 20%,transparent 75%);
+  }
+  .hero-inner{max-width:1120px;margin:0 auto;position:relative;z-index:1}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:#fcd34d;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 12px #fbbf24}
+  .hero h1{
+    font-size:clamp(2.1rem,5.2vw,3.4rem);line-height:1.08;letter-spacing:-.025em;
+    margin:18px 0 14px;font-weight:800;
+  }
+  .hero h1 span{color:#c7d2fe}
+  .hero p.lead{max-width:760px;font-size:1.03rem;color:#cbd5e1;margin-bottom:26px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+  .chip{
+    font-size:.78rem;font-weight:600;color:#e2e8f0;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    padding:7px 13px;border-radius:999px;
+  }
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:18px;padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.13);font-size:.82rem;color:#a5b4cf;
+  }
+  .hero-meta span strong{color:#fff;font-weight:600}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    max-width:1240px;margin:0 auto;padding:34px 24px 90px;
+    display:grid;grid-template-columns:252px minmax(0,1fr);gap:34px;align-items:start;
+  }
+  .sidebar{
+    position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto;
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:18px 14px;box-shadow:var(--shadow);scrollbar-width:thin;
+  }
+  .sidebar h2{
+    font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    margin:2px 8px 10px;font-weight:700;
+  }
+  .toc{display:flex;flex-direction:column;gap:2px}
+  .toc a{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;
+    color:#3f4a60;font-size:.86rem;font-weight:500;
+    border-left:3px solid transparent;transition:background .15s,color .15s;
+  }
+  .toc a:hover{background:#f4f6ff;text-decoration:none;color:var(--brand)}
+  .toc a.active{background:var(--brand-soft);color:var(--brand);border-left-color:var(--brand);font-weight:700}
+  .toc .toc-num{font-size:.7rem;font-weight:700;color:#8a93a8;min-width:20px;text-align:right}
+  .toc a.active .toc-num{color:var(--brand)}
+  .toc a.sub{padding-left:32px;font-size:.79rem;color:#5b657b}
+  .toc a.sub .toc-num{font-size:.66rem;min-width:18px}
+  .sidebar-foot{
+    margin-top:14px;padding:12px 8px 4px;border-top:1px dashed var(--border);
+    font-size:.74rem;color:var(--muted);line-height:1.5;
+  }
+
+  main{min-width:0}
+  .section{margin-bottom:58px}
+  .section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:8px}
+  .section-num{
+    flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:.95rem;color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    box-shadow:0 8px 18px rgba(61,58,184,.24);
+  }
+  .section-head h2{font-size:clamp(1.35rem,2.6vw,1.72rem);line-height:1.25;margin:5px 0 0;letter-spacing:-.015em}
+  .section > p.intro{color:var(--muted);max-width:850px;margin:4px 0 22px 54px}
+  @media (max-width:700px){.section > p.intro{margin-left:0}}
+
+  /* ---------- Cards ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid-2>*,.grid-3>*{min-width:0}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:18px;box-shadow:0 6px 18px rgba(16,24,40,.04);
+  }
+  .card h3{font-size:.98rem;margin:0 0 8px}
+  .card p{font-size:.9rem;color:var(--muted);margin:0}
+  .card code{overflow-wrap:anywhere;word-break:break-word}
+  .card .kicker{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:800;margin-bottom:6px}
+
+  .note,.warn,.tip{
+    border-radius:12px;padding:14px 16px;margin:18px 0;font-size:.9rem;
+    border:1px solid var(--note-border);background:var(--note-bg);color:#27345a;
+  }
+  .warn{background:var(--warn-bg);border-color:var(--warn-border);color:#5c4310}
+  .tip{background:#eafaf5;border-color:#b7e7d8;color:#0d4f43}
+  .note strong,.warn strong,.tip strong{display:block;margin-bottom:2px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+
+  /* ---------- Program cards ---------- */
+  .program{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;margin:22px 0 30px;
+  }
+  .program-head{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:16px 20px;border-bottom:1px solid var(--border);
+    background:linear-gradient(90deg,#f7f8ff,#ffffff);
+  }
+  .program-tag{
+    font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--brand);
+    background:var(--brand-soft);padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .program-head h3{font-size:1.02rem;margin:0;line-height:1.35}
+  .php-badge{
+    margin-left:auto;font-size:.68rem;font-weight:800;letter-spacing:.08em;
+    color:#6d28d9;background:#f3e8ff;border:1px solid #e9d5ff;
+    padding:4px 9px;border-radius:7px;
+  }
+
+  /* ---------- Question cards ---------- */
+  .question{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;margin:22px 0 30px;
+  }
+  .q-head{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:15px 20px;border-bottom:1px solid var(--border);
+    background:linear-gradient(90deg,#f7f8ff,#ffffff);
+  }
+  .q-tag{
+    font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--brand);
+    background:var(--brand-soft);padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .q-head h3{font-size:1rem;margin:0;line-height:1.35}
+  .q-diff{margin-left:auto;font-size:.67rem;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:7px;white-space:nowrap}
+  .q-diff.easy{color:#15803d;background:#dcfce7;border:1px solid #bbf7d0}
+  .q-diff.medium{color:#b45309;background:#fef3c7;border:1px solid #fde68a}
+
+  .code-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:10px 16px;background:#111a30;border-bottom:1px solid #1e2a47;
+    color:#94a3b8;font-size:.76rem;font-family:"Cascadia Code",Consolas,monospace;
+  }
+  .code-file{display:flex;align-items:center;gap:9px}
+  .code-file .file-dot{width:8px;height:8px;border-radius:50%;background:#6366f1}
+  .lock{
+    display:inline-flex;align-items:center;gap:6px;color:#fbbf24;
+    font-family:"Segoe UI",system-ui,sans-serif;font-size:.72rem;font-weight:700;
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .code-body{
+    margin:0;padding:14px 0 16px;background:var(--code);color:#d6deeb;
+    font-family:"Cascadia Code",Consolas,"Courier New",monospace;
+    font-size:.85rem;line-height:1.72;overflow-x:auto;
+    counter-reset:line;tab-size:4;
+    user-select:none;-webkit-user-select:none;-ms-user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .code-body code{display:block;min-width:max-content}
+  .code-body .line{display:block;white-space:pre;padding:0 18px 0 0;min-height:1.72em}
+  .code-body .line::before{
+    counter-increment:line;content:counter(line);
+    display:inline-block;width:2.5em;margin-right:1.1em;text-align:right;
+    color:#475569;font-weight:400;user-select:none;-webkit-user-select:none;
+  }
+  .code-body.long{max-height:560px;overflow-y:auto}
+  .tok-com{color:#64748b;font-style:italic}
+  .tok-str{color:#a5e3a0}
+  .tok-var{color:#82aaff}
+  .tok-kw{color:#c792ea}
+  .tok-num{color:#f78c6c}
+
+  /* ---------- Answers ---------- */
+  details.answer{border-top:1px solid var(--border);background:#fbfcff;padding:14px 20px 18px}
+  details.answer summary{
+    list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    color:#0f766e;background:#eafaf5;border:1px solid #b7e7d8;border-radius:9px;
+    padding:8px 14px;user-select:none;
+  }
+  details.answer summary::-webkit-details-marker{display:none}
+  details.answer summary::before{content:"+";font-size:1rem;line-height:1}
+  details.answer[open] summary::before{content:"−"}
+  details.answer[open] summary{margin-bottom:4px}
+  .answer-body{padding-top:14px}
+  .answer-body h4{
+    display:flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--muted);margin:16px 0 9px;
+  }
+  .answer-body h4:first-child{margin-top:0}
+  .answer-body h4::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--brand)}
+  .answer-body ul{padding-left:1.05rem}
+  .answer-body li{font-size:.87rem;color:#313c52}
+  .answer-body li code,.q-head code{
+    background:#f1f3fa;color:#4338ca;border:1px solid #e3e6f4;
+    padding:1px 5px;border-radius:5px;font-family:"Cascadia Code",Consolas,monospace;font-size:.82em;
+  }
+  .answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .error-box{
+    background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;
+    border-radius:10px;padding:12px 14px;font-size:.87rem;color:#7f1d1d;margin:0 0 14px;
+  }
+  .error-box strong{color:#991b1b}
+
+  /* ---------- Run frame ---------- */
+  .run-frame{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+  .run-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;background:#eef1f7;border-bottom:1px solid var(--border)}
+  .run-dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1}
+  .run-dot:nth-child(1){background:#fda4af}
+  .run-dot:nth-child(2){background:#fcd34d}
+  .run-dot:nth-child(3){background:#86efac}
+  .run-url{
+    margin-left:6px;font-size:.7rem;color:#64748b;background:#fff;border:1px solid #e2e8f0;
+    border-radius:5px;padding:2px 8px;font-family:"Cascadia Code",Consolas,monospace;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .run-body{padding:15px 16px;font-size:.88rem;color:#26314a}
+  .run-body .out-line{margin:2px 0;line-height:1.6;font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;white-space:pre-wrap}
+  .run-body .dump{
+    margin:0;background:#0f172a;color:#d6deeb;border-radius:9px;padding:13px 15px;
+    font-family:"Cascadia Code",Consolas,monospace;font-size:.8rem;line-height:1.6;overflow-x:auto;
+  }
+
+  .out-table{border-collapse:collapse;font-size:.84rem;background:#fff}
+  .out-table th,.out-table td{border:1px solid #cbd5e1;padding:6px 12px;text-align:left;vertical-align:top}
+  .out-table th{background:#eef2ff;color:#312e81;font-weight:700}
+  .out-table.trace{width:100%;font-family:"Cascadia Code",Consolas,monospace;font-size:.78rem}
+  .out-table.trace td{white-space:nowrap}
+
+  /* ---------- Case studies ---------- */
+  .case-study{margin:26px 0 36px}
+  .case-body{padding:20px}
+  .case-body > h4{
+    display:flex;align-items:center;gap:8px;font-size:.74rem;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--muted);margin:22px 0 9px;
+  }
+  .case-body > h4:first-child{margin-top:0}
+  .case-body > h4::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--brand)}
+  .case-body p{font-size:.9rem;color:#313c52}
+  .tag-list{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
+  .tag-list span{
+    font-size:.72rem;font-weight:700;color:#4338ca;background:#eef0ff;
+    border:1px solid #dcdffb;border-radius:999px;padding:4px 10px;
+  }
+  .flow{font-size:.88rem;color:#313c52}
+  .flow li{margin:5px 0}
+  .path{
+    display:inline-block;font-family:"Cascadia Code",Consolas,monospace;font-size:.8rem;
+    background:#0e1526;color:#a5e3a0;padding:5px 10px;border-radius:7px;margin:3px 0;
+  }
+  .demo-ui{
+    background:#f4f6fb;border:1px solid #dbe1ee;border-radius:12px;padding:16px;
+    font-family:Arial,sans-serif;color:#1f2937;overflow-x:auto;
+  }
+  .demo-ui h5{margin:0 0 8px;font-size:1rem}
+  .demo-form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .fake-input{
+    font-size:.78rem;background:#fff;border:1px solid #cbd5e1;border-radius:6px;
+    padding:6px 10px;color:#374151;
+  }
+  .fake-btn{
+    font-size:.78rem;background:#4338ca;color:#fff;border-radius:6px;
+    padding:6px 12px;font-weight:700;
+  }
+  .demo-msg{
+    font-size:.8rem;background:#e8f5e9;border-left:4px solid #2e7d32;
+    padding:7px 10px;margin:8px 0;color:#1b5e20;
+  }
+  .demo-total{
+    font-size:.85rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;
+    padding:9px 12px;margin:10px 0 0;
+  }
+  .demo-ui .out-table{font-size:.78rem;margin-top:6px}
+  .demo-ui .out-table th,.demo-ui .out-table td{padding:5px 9px;white-space:nowrap}
+
+  /* ---------- Summary / rubric ---------- */
+  .table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  table.doc{width:100%;border-collapse:collapse;font-size:.86rem}
+  table.doc th,table.doc td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  table.doc th{background:#f7f8fd;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  table.doc tr:last-child td{border-bottom:none}
+  table.doc code{
+    font-family:"Cascadia Code",Consolas,monospace;color:#4338ca;background:#f1f3fa;
+    padding:1px 6px;border-radius:5px;font-size:.84em;white-space:nowrap;
+  }
+
+  .footer{margin-top:40px;padding:26px 24px 34px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.8rem}
+  .footer strong{color:var(--ink)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#111a30;color:#fff;font-size:.84rem;font-weight:600;padding:11px 18px;
+    border-radius:11px;box-shadow:0 14px 34px rgba(0,0,0,.28);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1000;
+    display:flex;align-items:center;gap:9px;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast svg{color:#fbbf24}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1020px){
+    .layout{grid-template-columns:1fr;gap:24px}
+    .sidebar{position:relative;top:0;max-height:none;overflow:visible}
+    .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+    .toc a.sub{padding-left:10px}
+    .sidebar-foot{display:none}
+  }
+  @media (max-width:820px){
+    .answer-grid{grid-template-columns:1fr}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .hero{padding:48px 18px 42px}
+    .layout{padding:22px 14px 70px}
+    .toc a{font-size:.8rem;gap:7px;padding:7px 8px}
+    .toc a.sub{padding-left:18px}
+    .toc-num{min-width:16px}
+    .program-head,.q-head,details.answer,.case-body{padding-left:15px;padding-right:15px}
+    .code-body{font-size:.78rem}
+    .section > p.intro{margin-left:0}
+    .case-body .code-body.long{max-height:420px}
+    .demo-ui .out-table{font-size:.72rem}
+    .demo-ui .out-table th,.demo-ui .out-table td{padding:4px 6px}
+  }
+  @media print{
+    body{background:#fff}
+    .sidebar,.toast,#readingBar,.hero::after{display:none}
+    .layout{display:block;max-width:100%;padding:0}
+    .hero{background:#111;padding:24px}
+    .question,.program,.card,.table-wrap{box-shadow:none;break-inside:avoid}
+    .code-body.long{max-height:none}
+    details.answer{display:block}
+  }
+</style>
+</head>
+<body>
+
+<div id="readingBar"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="dot"></span> Latihan Array &middot; PHP</div>
+    <h1>Uji Pemahaman <span>Array</span><br>dengan 18 Soal</h1>
+    <p class="lead">
+      Latihan bertingkat: memprediksi output, menemukan kesalahan, menelusuri perulangan,
+      sampai membangun tiga studi kasus utuh dengan input dari pengguna.
+      Setiap soal dilengkapi kunci jawaban dan pembahasan.
+    </p>
+    <div class="chips">
+      <span class="chip">5 Prediksi Output</span>
+      <span class="chip">5 Cari Kesalahan</span>
+      <span class="chip">5 Trace Perulangan</span>
+      <span class="chip">3 Studi Kasus</span>
+      <span class="chip">Kunci Jawaban</span>
+    </div>
+    <div class="hero-meta">
+      <span>Prasyarat: <strong><a href="materi_array.html" style="color:#fff;text-decoration:underline">materi_array.html</a></strong></span>
+      <span>Output: <strong>PHP 8.2 + XAMPP</strong></span>
+      <span>Kunci: <strong>ada di setiap soal</strong></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h2>Daftar Latihan</h2>
+    <nav class="toc">
+      <a href="#petunjuk"><span class="toc-num">00</span> Petunjuk</a>
+      <a href="#prediksi"><span class="toc-num">01</span> Prediksi Output</a>
+      <a href="#debug"><span class="toc-num">02</span> Cari Kesalahan</a>
+      <a href="#trace"><span class="toc-num">03</span> Trace Perulangan</a>
+      <a href="#studi-kasus"><span class="toc-num">04</span> Studi Kasus</a>
+      <a href="#kasus-1" class="sub"><span class="toc-num">4.1</span> Keranjang Belanja</a>
+      <a href="#kasus-2" class="sub"><span class="toc-num">4.2</span> Nilai Mahasiswa</a>
+      <a href="#kasus-3" class="sub"><span class="toc-num">4.3</span> Buku Tamu</a>
+      <a href="#rubrik"><span class="toc-num">05</span> Rubrik Penilaian</a>
+    </nav>
+    <div class="sidebar-foot">
+      Kerjakan dulu, baru buka kunci jawaban. Source code dikunci agar kamu mengetik ulang.
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ==================== 00 PETUNJUK ==================== -->
+    <section class="section" id="petunjuk">
+      <div class="section-head">
+        <div class="section-num">00</div>
+        <h2>Petunjuk Pengerjaan</h2>
+      </div>
+      <p class="intro">
+        Latihan ini dibuat untuk menguji pemahaman, bukan sekadar mencocokkan jawaban.
+        Kerjakan tanpa membuka kunci terlebih dahulu, lalu bandingkan hasilmu.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="kicker">Langkah 1</div>
+          <h3>Kerjakan Mandiri</h3>
+          <p>Baca kode dengan teliti. Tulis jawaban di kertas atau editor sebelum membuka kunci jawaban.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Langkah 2</div>
+          <h3>Cek Kunci</h3>
+          <p>Klik tombol <strong>Lihat kunci jawaban</strong> pada setiap soal. Cocokkan output dan alasannya.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Langkah 3</div>
+          <h3>Praktikkan</h3>
+          <p>Untuk studi kasus, salin kode ke file PHP lalu jalankan melalui XAMPP. Uji dengan input sendiri.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Cara Membaca Soal</strong>
+        Tanda <code>&lt;br&gt;</code> pada kode berarti baris baru saat dijalankan di browser.
+        Anggap setiap output ditampilkan di halaman HTML, bukan di terminal.
+        Seluruh kode menggunakan PHP 8.2.
+      </div>
+
+      <div class="tip">
+        <strong>Aturan Penilaian Diri</strong>
+        Prediksi output benar tetapi alasannya salah dihitung setengah. Untuk soal debug,
+        kamu harus menyebutkan <em>penyebab</em> dan <em>perbaikannya</em>, bukan hanya hasil akhirnya.
+      </div>
+    </section>
+
+    <!-- ==================== 01 PREDIKSI ==================== -->
+    <section class="section" id="prediksi">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <h2>Bagian A — Prediksi Output</h2>
+      </div>
+      <p class="intro">
+        Tentukan output yang dihasilkan setiap program. Perhatikan indeks, key, fungsi array,
+        dan tanda reference (<code>&amp;</code>) pada <code>foreach</code>.
+      </p>
+
+      <!-- A1 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">PREDIKSI 1</span>
+          <h3>Apa output dari kode berikut?</h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> prediksi1.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+$buah[1] = "Pisang";
+
+echo $buah[0] . "-" . $buah[1] . "-" . $buah[2] . "&lt;br&gt;";
+echo count($buah);
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="answer-grid">
+              <div>
+                <h4>Output</h4>
+                <div class="run-frame">
+                  <div class="run-bar">
+                    <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                    <span class="run-url">localhost/prediksi1.php</span>
+                  </div>
+                  <div class="run-body">
+                    <div class="out-line">Apel-Pisang-Mangga</div>
+                    <div class="out-line">3</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4>Penjelasan</h4>
+                <ul>
+                  <li><code>$buah[1] = "Pisang"</code> menimpa nilai <em>Jeruk</em> pada indeks 1.</li>
+                  <li>Indeks 0 tetap <em>Apel</em> dan indeks 2 tetap <em>Mangga</em>.</li>
+                  <li><code>count($buah)</code> tetap 3 karena tidak ada elemen yang ditambah atau dihapus.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <!-- A2 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">PREDIKSI 2</span>
+          <h3>Apa output dari array associative berikut?</h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> prediksi2.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$mhs = ["nama" =&gt; "Nina", "nilai" =&gt; 85];
+$mhs["nilai"] = $mhs["nilai"] + 5;
+
+foreach ($mhs as $key =&gt; $value) {
+    echo "$key=$value;";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="answer-grid">
+              <div>
+                <h4>Output</h4>
+                <div class="run-frame">
+                  <div class="run-bar">
+                    <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                    <span class="run-url">localhost/prediksi2.php</span>
+                  </div>
+                  <div class="run-body">
+                    <div class="out-line">nama=Nina;nilai=90;</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4>Penjelasan</h4>
+                <ul>
+                  <li>Nilai key <code>"nilai"</code> diubah dari 85 menjadi 90.</li>
+                  <li><code>foreach ($mhs as $key =&gt; $value)</code> menelusuri pasangan key-value sesuai urutan deklarasi.</li>
+                  <li>Tidak ada baris baru karena tidak ada <code>&lt;br&gt;</code>, sehingga hasilnya satu baris.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <!-- A3 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">PREDIKSI 3</span>
+          <h3>Apa yang terjadi pada indeks setelah <code>unset()</code>?</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> prediksi3.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$data = [10, 20, 30, 40];
+unset($data[1]);
+
+echo count($data) . "&lt;br&gt;";
+
+foreach ($data as $index =&gt; $nilai) {
+    echo $index . ":" . $nilai . " ";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="answer-grid">
+              <div>
+                <h4>Output</h4>
+                <div class="run-frame">
+                  <div class="run-bar">
+                    <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                    <span class="run-url">localhost/prediksi3.php</span>
+                  </div>
+                  <div class="run-body">
+                    <div class="out-line">3</div>
+                    <div class="out-line">0:10 2:30 3:40</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4>Penjelasan</h4>
+                <ul>
+                  <li><code>unset($data[1])</code> menghapus indeks 1, sehingga jumlah elemen menjadi 3.</li>
+                  <li>Indeks tidak dirapikan otomatis: indeks 2 dan 3 tetap seperti semula.</li>
+                  <li>Jika ingin indeks berurutan 0,1,2, jalankan <code>$data = array_values($data);</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <!-- A4 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">PREDIKSI 4</span>
+          <h3>Apa output dari kombinasi fungsi array berikut?</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> prediksi4.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$nilai = [5, 3, 8, 3, 1];
+$unik = array_unique($nilai);
+sort($unik);
+
+echo implode(",", $unik) . "&lt;br&gt;";
+echo array_sum($nilai) . "-" . max($nilai);
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="answer-grid">
+              <div>
+                <h4>Output</h4>
+                <div class="run-frame">
+                  <div class="run-bar">
+                    <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                    <span class="run-url">localhost/prediksi4.php</span>
+                  </div>
+                  <div class="run-body">
+                    <div class="out-line">1,3,5,8</div>
+                    <div class="out-line">20-8</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4>Penjelasan</h4>
+                <ul>
+                  <li><code>array_unique()</code> membuang angka 3 yang muncul dua kali, menyisakan 5, 3, 8, 1.</li>
+                  <li><code>sort()</code> mengurutkan nilai menaik menjadi 1, 3, 5, 8.</li>
+                  <li><code>array_sum($nilai)</code> memakai array asli: 5+3+8+3+1 = 20.</li>
+                  <li><code>max($nilai)</code> = 8. Duplikat tidak memengaruhi jumlah dan nilai maksimum.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <!-- A5 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">PREDIKSI 5</span>
+          <h3>Apa efek <code>foreach</code> dengan reference?</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> prediksi5.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$nilai = [70, 80, 90];
+$total = 0;
+
+foreach ($nilai as &amp;$n) {
+    $n += 5;
+    $total += $n;
+}
+unset($n);
+
+echo implode(",", $nilai) . "&lt;br&gt;";
+echo $total;
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="answer-grid">
+              <div>
+                <h4>Output</h4>
+                <div class="run-frame">
+                  <div class="run-bar">
+                    <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                    <span class="run-url">localhost/prediksi5.php</span>
+                  </div>
+                  <div class="run-body">
+                    <div class="out-line">75,85,95</div>
+                    <div class="out-line">255</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4>Penjelasan</h4>
+                <ul>
+                  <li>Tanda <code>&amp;</code> membuat <code>$n</code> merujuk langsung ke elemen array, bukan salinan.</li>
+                  <li>Setiap elemen ditambah 5: 70→75, 80→85, 90→95. Perubahan ini permanen di array asli.</li>
+                  <li>Total = 75 + 85 + 95 = 255.</li>
+                  <li><code>unset($n)</code> setelah loop penting untuk memutus reference agar tidak mengubah elemen terakhir secara tidak sengaja.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- ==================== 02 DEBUG ==================== -->
+    <section class="section" id="debug">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <h2>Bagian B — Cari Kesalahan</h2>
+      </div>
+      <p class="intro">
+        Setiap program di bawah ini memiliki kesalahan. Tentukan <strong>apa pesan errornya</strong>,
+        <strong>mengapa terjadi</strong>, dan <strong>bagaimana memperbaikinya</strong>.
+        Kode perbaikan disediakan pada kunci jawaban.
+      </p>
+
+      <!-- B1 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">DEBUG 1</span>
+          <h3>Kesalahan mengakses indeks array</h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> debug1.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+echo $buah[3];
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="error-box">
+              <strong>Gejala:</strong> <code>Warning: Undefined array key 3</code>.
+              Tidak ada teks yang tampil karena indeks 3 tidak ada.
+            </div>
+            <h4>Perbaikan</h4>
+            <div class="code-head">
+              <span class="code-file"><span class="file-dot"></span> debug1_fix.php</span>
+              <span class="lock">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Kode dikunci
+              </span>
+            </div>
+            <pre class="code-body"><code class="php">&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+
+if (isset($buah[3])) {
+    echo $buah[3];
+} else {
+    echo "Data tidak ditemukan";
+}
+?&gt;</code></pre>
+            <h4>Output setelah diperbaiki</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/debug1_fix.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">Data tidak ditemukan</div>
+              </div>
+            </div>
+            <h4>Penjelasan</h4>
+            <ul>
+              <li>Array hanya memiliki indeks 0, 1, dan 2. Indeks 3 berada di luar batas.</li>
+              <li><code>isset($buah[3])</code> mengembalikan <code>false</code>, sehingga program tidak mengakses indeks yang tidak ada.</li>
+              <li>Alternatif yang lebih umum adalah menelusuri array dengan <code>foreach</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- B2 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">DEBUG 2</span>
+          <h3>Variabel tanpa tanda <code>$</code></h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> debug2.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$total = 0;
+$nilai = [80, 90, 75];
+
+foreach ($nilai as $n) {
+    $total = $total + n;
+}
+
+echo $total;
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="error-box">
+              <strong>Gejala:</strong> <code>Fatal error: Uncaught Error: Undefined constant "n"</code>.
+              Program berhenti pada baris <code>$total = $total + n;</code>.
+            </div>
+            <h4>Perbaikan</h4>
+            <div class="code-head">
+              <span class="code-file"><span class="file-dot"></span> debug2_fix.php</span>
+              <span class="lock">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Kode dikunci
+              </span>
+            </div>
+            <pre class="code-body"><code class="php">&lt;?php
+$total = 0;
+$nilai = [80, 90, 75];
+
+foreach ($nilai as $n) {
+    $total = $total + $n;
+}
+
+echo $total;
+?&gt;</code></pre>
+            <h4>Output setelah diperbaiki</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/debug2_fix.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">245</div>
+              </div>
+            </div>
+            <h4>Penjelasan</h4>
+            <ul>
+              <li>Di PHP, semua variabel wajib diawali tanda <code>$</code>. Menulis <code>n</code> membuat PHP menganggapnya konstanta.</li>
+              <li>Sejak PHP 8, konstanta yang tidak terdefinisi menghasilkan <code>Error</code> fatal, bukan warning.</li>
+              <li>Perbaikannya: <code>$total = $total + $n;</code>. Hasil 80+90+75 = 245.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- B3 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">DEBUG 3</span>
+          <h3><code>sort()</code> pada array associative</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> debug3.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$mhs = ["nama" =&gt; "Nina", "nilai" =&gt; 90, "umur" =&gt; 20];
+sort($mhs);
+print_r($mhs);
+
+echo "&lt;br&gt;Nama: " . $mhs["nama"];
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="error-box">
+              <strong>Gejala:</strong> Key <code>"nama"</code>, <code>"nilai"</code>, dan <code>"umur"</code> hilang
+              setelah <code>sort()</code>. <code>$mhs["nama"]</code> memicu
+              <code>Warning: Undefined array key "nama"</code>.
+            </div>
+            <h4>Perbaikan</h4>
+            <p style="font-size:.88rem;color:#313c52;">
+              Gunakan <code>ksort()</code> untuk mengurutkan berdasarkan key, atau
+              <code>asort()</code> untuk mengurutkan berdasarkan value sambil mempertahankan key.
+            </p>
+            <div class="code-head">
+              <span class="code-file"><span class="file-dot"></span> debug3_fix.php</span>
+              <span class="lock">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Kode dikunci
+              </span>
+            </div>
+            <pre class="code-body"><code class="php">&lt;?php
+$mhs = ["nama" =&gt; "Nina", "nilai" =&gt; 90, "umur" =&gt; 20];
+ksort($mhs);
+
+foreach ($mhs as $key =&gt; $value) {
+    echo "$key: $value&lt;br&gt;";
+}
+?&gt;</code></pre>
+            <h4>Output setelah diperbaiki</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/debug3_fix.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">nama: Nina</div>
+                <div class="out-line">nilai: 90</div>
+                <div class="out-line">umur: 20</div>
+              </div>
+            </div>
+            <h4>Penjelasan</h4>
+            <ul>
+              <li><code>sort()</code> mengurutkan value dan <strong>membuang key asli</strong>, lalu memberi indeks angka 0, 1, 2.</li>
+              <li>Setelah <code>sort()</code>, isi array menjadi <code>[20, 90, "Nina"]</code>, sehingga key <code>"nama"</code> tidak ada lagi.</li>
+              <li><code>ksort()</code> mengurutkan berdasarkan key (nama, nilai, umur) dan mempertahankan key.</li>
+              <li>Jangan mengurutkan array associative jika tujuannya hanya menampilkan data; sorting hanya diperlukan bila urutan memang penting.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- B4 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">DEBUG 4</span>
+          <h3>Indeks hilang setelah <code>unset()</code></h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> debug4.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$antrian = ["A", "B", "C"];
+unset($antrian[0]);
+
+echo $antrian[0];
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="error-box">
+              <strong>Gejala:</strong> <code>Warning: Undefined array key 0</code>.
+              Setelah indeks 0 dihapus, elemen yang tersisa berada di indeks 1 dan 2.
+            </div>
+            <h4>Perbaikan</h4>
+            <div class="code-head">
+              <span class="code-file"><span class="file-dot"></span> debug4_fix.php</span>
+              <span class="lock">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Kode dikunci
+              </span>
+            </div>
+            <pre class="code-body"><code class="php">&lt;?php
+$antrian = ["A", "B", "C"];
+unset($antrian[0]);
+$antrian = array_values($antrian);
+
+echo $antrian[0];
+?&gt;</code></pre>
+            <h4>Output setelah diperbaiki</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/debug4_fix.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">B</div>
+              </div>
+            </div>
+            <h4>Penjelasan</h4>
+            <ul>
+              <li><code>unset()</code> hanya menghapus satu elemen; elemen lain tidak bergeser.</li>
+              <li><code>array_values()</code> menyusun ulang indeks menjadi 0, 1, 2 sehingga <code>$antrian[0]</code> kembali berisi "B".</li>
+              <li>Alternatif yang lebih ringkas untuk menghapus elemen pertama: <code>array_shift($antrian)</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- B5 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">DEBUG 5</span>
+          <h3>Hasil <code>array_search()</code> bernilai 0</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> debug5.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+$posisi = array_search("Apel", $buah);
+
+if (!$posisi) {
+    echo "Tidak ditemukan";
+} else {
+    echo "Ditemukan di indeks $posisi";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <div class="error-box">
+              <strong>Gejala:</strong> Program menampilkan <strong>"Tidak ditemukan"</strong>,
+              padahal "Apel" jelas ada di indeks 0.
+            </div>
+            <h4>Perbaikan</h4>
+            <div class="code-head">
+              <span class="code-file"><span class="file-dot"></span> debug5_fix.php</span>
+              <span class="lock">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Kode dikunci
+              </span>
+            </div>
+            <pre class="code-body"><code class="php">&lt;?php
+$buah = ["Apel", "Jeruk", "Mangga"];
+$posisi = array_search("Apel", $buah);
+
+if ($posisi === false) {
+    echo "Tidak ditemukan";
+} else {
+    echo "Ditemukan di indeks $posisi";
+}
+?&gt;</code></pre>
+            <h4>Output setelah diperbaiki</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/debug5_fix.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">Ditemukan di indeks 0</div>
+              </div>
+            </div>
+            <h4>Penjelasan</h4>
+            <ul>
+              <li><code>array_search("Apel", $buah)</code> mengembalikan <code>0</code> karena indeks array dimulai dari 0.</li>
+              <li>Di PHP, angka <code>0</code> dianggap <em>falsy</em>, sehingga <code>!$posisi</code> bernilai <code>true</code>.</li>
+              <li>Gunakan perbandingan ketat <code>=== false</code> agar indeks 0 tidak dianggap "tidak ditemukan".</li>
+              <li>Aturan ini juga berlaku untuk fungsi lain yang bisa mengembalikan 0 atau <code>false</code>, seperti <code>strpos()</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- ==================== 03 TRACE ==================== -->
+    <section class="section" id="trace">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <h2>Bagian C — Trace Perulangan</h2>
+      </div>
+      <p class="intro">
+        Telusuri nilai variabel pada setiap putaran. Isi tabel trace sebelum melihat kunci.
+        Perhatikan urutan eksekusi, kondisi <code>if</code>, <code>continue</code>, dan <code>break</code>.
+      </p>
+
+      <!-- C1 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">TRACE 1</span>
+          <h3>Foreach dengan akumulasi total</h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> trace1.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$nilai = [70, 85, 90];
+$total = 0;
+
+foreach ($nilai as $i =&gt; $n) {
+    $total += $n;
+    echo "i=$i n=$n total=$total&lt;br&gt;";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <h4>Tabel Trace</h4>
+            <div class="table-wrap" style="box-shadow:none;margin-bottom:14px;">
+              <table class="out-table trace">
+                <thead><tr><th>Putaran</th><th>$i</th><th>$n</th><th>$total</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>0</td><td>70</td><td>70</td><td>i=0 n=70 total=70</td></tr>
+                  <tr><td>2</td><td>1</td><td>85</td><td>155</td><td>i=1 n=85 total=155</td></tr>
+                  <tr><td>3</td><td>2</td><td>90</td><td>245</td><td>i=2 n=90 total=245</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>Output akhir</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/trace1.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">i=0 n=70 total=70</div>
+                <div class="out-line">i=1 n=85 total=155</div>
+                <div class="out-line">i=2 n=90 total=245</div>
+              </div>
+            </div>
+            <h4>Catatan</h4>
+            <ul>
+              <li><code>$total += $n</code> sama dengan <code>$total = $total + $n</code>.</li>
+              <li>Nilai <code>$total</code> terus bertambah karena tidak di-reset di dalam loop.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- C2 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">TRACE 2</span>
+          <h3>For dan <code>continue</code></h3>
+          <span class="q-diff easy">Mudah</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> trace2.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+for ($i = 1; $i &lt;= 5; $i++) {
+    if ($i == 3) {
+        continue;
+    }
+    echo $i . " ";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <h4>Tabel Trace</h4>
+            <div class="table-wrap" style="box-shadow:none;margin-bottom:14px;">
+              <table class="out-table trace">
+                <thead><tr><th>$i</th><th>$i == 3?</th><th>Aksi</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Tidak</td><td>echo</td><td>1</td></tr>
+                  <tr><td>2</td><td>Tidak</td><td>echo</td><td>2</td></tr>
+                  <tr><td>3</td><td>Ya</td><td><code>continue</code></td><td>—</td></tr>
+                  <tr><td>4</td><td>Tidak</td><td>echo</td><td>4</td></tr>
+                  <tr><td>5</td><td>Tidak</td><td>echo</td><td>5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>Output akhir</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/trace2.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">1 2 4 5</div>
+              </div>
+            </div>
+            <h4>Catatan</h4>
+            <ul>
+              <li><code>continue</code> melewati sisa perulangan pada putaran itu, lalu lanjut ke <code>$i++</code>.</li>
+              <li>Angka 3 tidak pernah dicetak, tetapi perulangan tetap berjalan sampai 5.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- C3 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">TRACE 3</span>
+          <h3>Nested loop (array multidimensi)</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> trace3.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$matriks = [[1, 2], [3, 4]];
+$jumlah = 0;
+
+foreach ($matriks as $baris) {
+    foreach ($baris as $nilai) {
+        $jumlah += $nilai;
+        echo $nilai . " ";
+    }
+    echo "| ";
+}
+
+echo "total=$jumlah";
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <h4>Tabel Trace</h4>
+            <div class="table-wrap" style="box-shadow:none;margin-bottom:14px;">
+              <table class="out-table trace">
+                <thead><tr><th>Luar</th><th>Dalam</th><th>$nilai</th><th>$jumlah</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+                  <tr><td>1</td><td>2</td><td>2</td><td>3</td><td>1 2 |</td></tr>
+                  <tr><td>2</td><td>1</td><td>3</td><td>6</td><td>3</td></tr>
+                  <tr><td>2</td><td>2</td><td>4</td><td>10</td><td>3 4 |</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>Output akhir</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/trace3.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">1 2 | 3 4 | total=10</div>
+              </div>
+            </div>
+            <h4>Catatan</h4>
+            <ul>
+              <li>Loop luar berjalan 2 kali (setiap baris), loop dalam berjalan 2 kali untuk setiap baris.</li>
+              <li>Total iterasi loop dalam = 2 × 2 = 4.</li>
+              <li>Tanda <code>|</code> dicetak setelah loop dalam selesai, yaitu di akhir setiap baris.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- C4 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">TRACE 4</span>
+          <h3>While dan percabangan</h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> trace4.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$data = [5, 10, 15];
+$i = 0;
+
+while ($i &lt; count($data)) {
+    if ($data[$i] &gt; 10) {
+        echo "besar:" . $data[$i] . " ";
+    } else {
+        echo "kecil:" . $data[$i] . " ";
+    }
+    $i++;
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <h4>Tabel Trace</h4>
+            <div class="table-wrap" style="box-shadow:none;margin-bottom:14px;">
+              <table class="out-table trace">
+                <thead><tr><th>$i</th><th>$data[$i]</th><th>&gt; 10?</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>5</td><td>Tidak</td><td>kecil:5</td></tr>
+                  <tr><td>1</td><td>10</td><td>Tidak</td><td>kecil:10</td></tr>
+                  <tr><td>2</td><td>15</td><td>Ya</td><td>besar:15</td></tr>
+                  <tr><td>3</td><td>—</td><td>Loop berhenti</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>Output akhir</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/trace4.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">kecil:5 kecil:10 besar:15</div>
+              </div>
+            </div>
+            <h4>Catatan</h4>
+            <ul>
+              <li>Nilai 10 tidak masuk kategori "besar" karena kondisi memakai <code>&gt;</code>, bukan <code>&gt;=</code>.</li>
+              <li><code>$i++</code> wajib ada agar loop tidak berjalan tanpa henti.</li>
+              <li><code>count($data)</code> di kondisi dihitung ulang setiap putaran; untuk array besar, simpan hasilnya di variabel lebih dulu.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <!-- C5 -->
+      <article class="question">
+        <div class="q-head">
+          <span class="q-tag">TRACE 5</span>
+          <h3>Foreach dan <code>break</code></h3>
+          <span class="q-diff medium">Sedang</span>
+        </div>
+        <div class="code-head">
+          <span class="code-file"><span class="file-dot"></span> trace5.php</span>
+          <span class="lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Kode dikunci
+          </span>
+        </div>
+        <pre class="code-body"><code class="php">&lt;?php
+$stok = [4, 0, 7, 2];
+
+foreach ($stok as $i =&gt; $s) {
+    if ($s == 0) {
+        echo "stok habis di indeks $i";
+        break;
+    }
+    echo "stok $i = $s&lt;br&gt;";
+}
+?&gt;</code></pre>
+        <details class="answer">
+          <summary>Lihat kunci jawaban</summary>
+          <div class="answer-body">
+            <h4>Tabel Trace</h4>
+            <div class="table-wrap" style="box-shadow:none;margin-bottom:14px;">
+              <table class="out-table trace">
+                <thead><tr><th>Indeks</th><th>$s</th><th>$s == 0?</th><th>Aksi</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>4</td><td>Tidak</td><td>echo</td><td>stok 0 = 4</td></tr>
+                  <tr><td>1</td><td>0</td><td>Ya</td><td>echo + break</td><td>stok habis di indeks 1</td></tr>
+                  <tr><td>2</td><td>7</td><td>—</td><td>Tidak diproses</td><td>—</td></tr>
+                  <tr><td>3</td><td>2</td><td>—</td><td>Tidak diproses</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>Output akhir</h4>
+            <div class="run-frame">
+              <div class="run-bar">
+                <span class="run-dot"></span><span class="run-dot"></span><span class="run-dot"></span>
+                <span class="run-url">localhost/trace5.php</span>
+              </div>
+              <div class="run-body">
+                <div class="out-line">stok 0 = 4</div>
+                <div class="out-line">stok habis di indeks 1</div>
+              </div>
+            </div>
+            <h4>Catatan</h4>
+            <ul>
+              <li><code>break</code> menghentikan seluruh perulangan, sehingga indeks 2 dan 3 tidak pernah diperiksa.</li>
+              <li>Jika yang diinginkan hanya melewati satu elemen, gunakan <code>continue</code>, bukan <code>break</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- ==================== 04 STUDI KASUS ==================== -->
+    <section class="section" id="studi-kasus">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <h2>Bagian D — Studi Kasus Utuh</h2>
+      </div>
+      <p class="intro">
+        Tiga program lengkap dengan input dari pengguna. Semuanya memakai
+        <code>$_POST</code>, <code>$_SESSION</code>, dan array untuk menyimpan data.
+        File PHP-nya sudah tersedia di folder <code>studi_kasus/</code> dan bisa langsung dijalankan.
+      </p>
+
+      <div class="tip">
+        <strong>Penting: Jalankan lewat localhost</strong>
+        Program memakai <code>session_start()</code>, jadi harus dibuka melalui
+        <code>http://localhost/latihanPertemuan8_array/studi_kasus/...</code>,
+        bukan dengan klik dua kali file PHP. Data session bertahan selama browser dibuka.
+      </div>
+
+      <!-- ============ KASUS 1 ============ -->
+      <article class="program case-study" id="kasus-1">
+        <div class="program-head">
+          <span class="program-tag">STUDI KASUS 1</span>
+          <h3>Keranjang Belanja</h3>
+          <span class="php-badge">PHP + SESSION</span>
+        </div>
+        <div class="case-body">
+          <p>
+            Program keranjang belanja sederhana: pengguna memasukkan nama barang, harga, dan jumlah.
+            Data disimpan di session, lalu ditampilkan dalam tabel beserta subtotal dan total bayar.
+            Pengguna juga bisa menghapus item atau mengosongkan keranjang.
+          </p>
+          <div class="tag-list">
+            <span>Tambah item</span>
+            <span>Hapus per indeks</span>
+            <span>Total otomatis</span>
+            <span>Session</span>
+          </div>
+          <p style="margin-top:10px;">File: <span class="path">studi_kasus/keranjang.php</span></p>
+
+          <h4>Struktur Data</h4>
+          <pre class="code-body"><code class="php">$_SESSION["keranjang"] = [
+    ["nama" =&gt; "Buku", "harga" =&gt; 5000, "jumlah" =&gt; 2],
+    ["nama" =&gt; "Pulpen", "harga" =&gt; 3000, "jumlah" =&gt; 3]
+];</code></pre>
+
+          <h4>Source Code Lengkap</h4>
+          <div class="code-head">
+            <span class="code-file"><span class="file-dot"></span> studi_kasus/keranjang.php</span>
+            <span class="lock">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Kode dikunci
+            </span>
+          </div>
+          <pre class="code-body long"><code class="php">&lt;?php
+session_start();
+
+if (!isset($_SESSION[&quot;keranjang&quot;])) {
+    $_SESSION[&quot;keranjang&quot;] = [];
+}
+
+$pesan = &quot;&quot;;
+
+if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
+    if (isset($_POST[&quot;tambah&quot;])) {
+        $nama = trim($_POST[&quot;nama&quot;] ?? &quot;&quot;);
+        $harga = (int) ($_POST[&quot;harga&quot;] ?? 0);
+        $jumlah = (int) ($_POST[&quot;jumlah&quot;] ?? 0);
+
+        if ($nama === &quot;&quot; || $harga &lt;= 0 || $jumlah &lt;= 0) {
+            $pesan = &quot;Nama barang, harga, dan jumlah wajib diisi dengan benar.&quot;;
+        } else {
+            $_SESSION[&quot;keranjang&quot;][] = [
+                &quot;nama&quot; =&gt; $nama,
+                &quot;harga&quot; =&gt; $harga,
+                &quot;jumlah&quot; =&gt; $jumlah
+            ];
+            $pesan = &quot;Barang berhasil ditambahkan.&quot;;
+        }
+    } elseif (isset($_POST[&quot;hapus&quot;])) {
+        $index = (int) $_POST[&quot;hapus&quot;];
+        if (isset($_SESSION[&quot;keranjang&quot;][$index])) {
+            unset($_SESSION[&quot;keranjang&quot;][$index]);
+            $_SESSION[&quot;keranjang&quot;] = array_values($_SESSION[&quot;keranjang&quot;]);
+            $pesan = &quot;Barang berhasil dihapus.&quot;;
+        }
+    } elseif (isset($_POST[&quot;reset&quot;])) {
+        $_SESSION[&quot;keranjang&quot;] = [];
+        $pesan = &quot;Keranjang berhasil dikosongkan.&quot;;
+    }
+}
+
+$keranjang = $_SESSION[&quot;keranjang&quot;];
+$totalItem = 0;
+$totalBayar = 0;
+
+foreach ($keranjang as $item) {
+    $totalItem += $item[&quot;jumlah&quot;];
+    $totalBayar += $item[&quot;harga&quot;] * $item[&quot;jumlah&quot;];
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Keranjang Belanja&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 30px; color: #1f2937; }
+        h1 { font-size: 24px; }
+        form { margin: 10px 0; }
+        input, button { padding: 7px 10px; margin: 3px 2px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { background: #4338ca; color: #fff; border: none; cursor: pointer; }
+        table { border-collapse: collapse; background: #fff; margin-top: 12px; }
+        th, td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: left; }
+        th { background: #eef2ff; }
+        .pesan { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 9px 12px; }
+        .ringkasan { background: #fff; border: 1px solid #d1d5db; padding: 12px; margin-top: 12px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Keranjang Belanja&lt;/h1&gt;
+
+    &lt;?php if ($pesan !== &quot;&quot;): ?&gt;
+        &lt;p class=&quot;pesan&quot;&gt;&lt;?= htmlspecialchars($pesan) ?&gt;&lt;/p&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nama&quot; placeholder=&quot;Nama barang&quot; required&gt;
+        &lt;input type=&quot;number&quot; name=&quot;harga&quot; placeholder=&quot;Harga&quot; min=&quot;1&quot; required&gt;
+        &lt;input type=&quot;number&quot; name=&quot;jumlah&quot; placeholder=&quot;Jumlah&quot; min=&quot;1&quot; required&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;tambah&quot;&gt;Tambah&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;table&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;No&lt;/th&gt;
+                &lt;th&gt;Barang&lt;/th&gt;
+                &lt;th&gt;Harga&lt;/th&gt;
+                &lt;th&gt;Jumlah&lt;/th&gt;
+                &lt;th&gt;Subtotal&lt;/th&gt;
+                &lt;th&gt;Aksi&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            &lt;?php if (count($keranjang) === 0): ?&gt;
+                &lt;tr&gt;
+                    &lt;td colspan=&quot;6&quot;&gt;Keranjang masih kosong.&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;?php else: ?&gt;
+                &lt;?php foreach ($keranjang as $i =&gt; $item): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $i + 1 ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($item[&quot;nama&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;Rp &lt;?= number_format($item[&quot;harga&quot;], 0, &quot;,&quot;, &quot;.&quot;) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= $item[&quot;jumlah&quot;] ?&gt;&lt;/td&gt;
+                        &lt;td&gt;Rp &lt;?= number_format($item[&quot;harga&quot;] * $item[&quot;jumlah&quot;], 0, &quot;,&quot;, &quot;.&quot;) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;
+                            &lt;form method=&quot;post&quot;&gt;
+                                &lt;input type=&quot;hidden&quot; name=&quot;hapus&quot; value=&quot;&lt;?= $i ?&gt;&quot;&gt;
+                                &lt;button type=&quot;submit&quot;&gt;Hapus&lt;/button&gt;
+                            &lt;/form&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endforeach; ?&gt;
+            &lt;?php endif; ?&gt;
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;div class=&quot;ringkasan&quot;&gt;
+        Total item: &lt;strong&gt;&lt;?= $totalItem ?&gt;&lt;/strong&gt; |
+        Total bayar: &lt;strong&gt;Rp &lt;?= number_format($totalBayar, 0, &quot;,&quot;, &quot;.&quot;) ?&gt;&lt;/strong&gt;
+    &lt;/div&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;reset&quot;&gt;Kosongkan Keranjang&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+          <h4>Konsep Array yang Dipakai</h4>
+          <ul>
+            <li><strong>Array di dalam array:</strong> setiap item adalah array associative, disimpan dalam array indexed.</li>
+            <li><code>$_SESSION["keranjang"][] = [...]</code> menambah item baru di akhir keranjang.</li>
+            <li><code>foreach</code> dipakai untuk menghitung total item dan total bayar dari seluruh elemen.</li>
+            <li><code>unset()</code> + <code>array_values()</code> menghapus item dan merapikan indeks.</li>
+            <li><code>number_format()</code> merapikan harga, <code>htmlspecialchars()</code> mencegah HTML injection.</li>
+          </ul>
+
+          <h4>Alur Program</h4>
+          <ol class="flow">
+            <li><code>session_start()</code> dan inisialisasi <code>$_SESSION["keranjang"]</code> jika belum ada.</li>
+            <li>Jika tombol <strong>Tambah</strong> ditekan: validasi input, lalu simpan item baru ke array.</li>
+            <li>Jika tombol <strong>Hapus</strong> ditekan: hapus indeks terkait, lalu rapikan indeks.</li>
+            <li>Jika tombol <strong>Kosongkan</strong> ditekan: set array menjadi kosong.</li>
+            <li>Hitung total item dan total bayar dengan loop, lalu tampilkan tabel.</li>
+          </ol>
+
+          <h4>Contoh Hasil Run</h4>
+          <div class="demo-ui">
+            <h5>Keranjang Belanja</h5>
+            <div class="demo-form">
+              <span class="fake-input">Buku</span>
+              <span class="fake-input">5000</span>
+              <span class="fake-input">2</span>
+              <span class="fake-btn">Tambah</span>
+            </div>
+            <div class="demo-msg">Barang berhasil ditambahkan.</div>
+            <table class="out-table">
+              <tr><th>No</th><th>Barang</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr>
+              <tr><td>1</td><td>Buku</td><td>Rp 5.000</td><td>2</td><td>Rp 10.000</td><td>Hapus</td></tr>
+              <tr><td>2</td><td>Pulpen</td><td>Rp 3.000</td><td>3</td><td>Rp 9.000</td><td>Hapus</td></tr>
+            </table>
+            <p class="demo-total">Total item: <strong>5</strong> | Total bayar: <strong>Rp 19.000</strong></p>
+          </div>
+          <p style="margin-top:10px;font-size:.85rem;color:var(--muted);">
+            Setelah item <em>Buku</em> dihapus, total item berubah menjadi <strong>3</strong> dan total bayar menjadi <strong>Rp 9.000</strong>.
+          </p>
+
+          <h4>Cara Menguji</h4>
+          <ol class="flow">
+            <li>Buka <code>http://localhost/latihanPertemuan8_array/studi_kasus/keranjang.php</code>.</li>
+            <li>Masukkan <code>Buku</code>, harga <code>5000</code>, jumlah <code>2</code>, klik <strong>Tambah</strong>.</li>
+            <li>Masukkan <code>Pulpen</code>, harga <code>3000</code>, jumlah <code>3</code>, klik <strong>Tambah</strong>.</li>
+            <li>Pastikan total item 5 dan total bayar Rp 19.000.</li>
+            <li>Klik <strong>Hapus</strong> pada baris Buku, lalu cek total berubah menjadi 3 dan Rp 9.000.</li>
+          </ol>
+
+          <h4>Pengembangan (Opsional)</h4>
+          <ul>
+            <li>Tambahkan diskon 10% jika total bayar melebihi Rp 100.000.</li>
+            <li>Tambahkan fitur pencarian barang dengan <code>stripos()</code>.</li>
+            <li>Urutkan tabel berdasarkan subtotal menggunakan <code>usort()</code>.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ============ KASUS 2 ============ -->
+      <article class="program case-study" id="kasus-2">
+        <div class="program-head">
+          <span class="program-tag">STUDI KASUS 2</span>
+          <h3>Daftar Nilai Mahasiswa</h3>
+          <span class="php-badge">PHP + SESSION</span>
+        </div>
+        <div class="case-body">
+          <p>
+            Program input nilai mahasiswa: pengguna memasukkan nama dan nilai 0-100.
+            Program menghitung grade, status kelulusan, rata-rata kelas, serta nilai tertinggi
+            dan terendah secara otomatis.
+          </p>
+          <div class="tag-list">
+            <span>Input nilai</span>
+            <span>Grade otomatis</span>
+            <span>Rata-rata</span>
+            <span>Function</span>
+            <span>Session</span>
+          </div>
+          <p style="margin-top:10px;">File: <span class="path">studi_kasus/nilai_mahasiswa.php</span></p>
+
+          <h4>Struktur Data</h4>
+          <pre class="code-body"><code class="php">$_SESSION["mahasiswa"] = [
+    ["nama" =&gt; "Nina", "nilai" =&gt; 85],
+    ["nama" =&gt; "Danar", "nilai" =&gt; 72],
+    ["nama" =&gt; "Lita", "nilai" =&gt; 60]
+];</code></pre>
+
+          <h4>Aturan Penilaian</h4>
+          <div class="table-wrap" style="box-shadow:none;margin-bottom:8px;">
+            <table class="doc">
+              <thead><tr><th>Nilai</th><th>Grade</th><th>Status (batas 70)</th></tr></thead>
+              <tbody>
+                <tr><td>85 – 100</td><td>A</td><td>Lulus</td></tr>
+                <tr><td>75 – 84</td><td>B</td><td>Lulus</td></tr>
+                <tr><td>65 – 74</td><td>C</td><td>Lulus jika ≥ 70, selain itu Remedial</td></tr>
+                <tr><td>55 – 64</td><td>D</td><td>Remedial</td></tr>
+                <tr><td>0 – 54</td><td>E</td><td>Remedial</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>Source Code Lengkap</h4>
+          <div class="code-head">
+            <span class="code-file"><span class="file-dot"></span> studi_kasus/nilai_mahasiswa.php</span>
+            <span class="lock">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Kode dikunci
+            </span>
+          </div>
+          <pre class="code-body long"><code class="php">&lt;?php
+session_start();
+
+if (!isset($_SESSION[&quot;mahasiswa&quot;])) {
+    $_SESSION[&quot;mahasiswa&quot;] = [];
+}
+
+function hitungGrade($nilai) {
+    if ($nilai &gt;= 85) return &quot;A&quot;;
+    if ($nilai &gt;= 75) return &quot;B&quot;;
+    if ($nilai &gt;= 65) return &quot;C&quot;;
+    if ($nilai &gt;= 55) return &quot;D&quot;;
+    return &quot;E&quot;;
+}
+
+function statusKelulusan($nilai) {
+    return $nilai &gt;= 70 ? &quot;Lulus&quot; : &quot;Remedial&quot;;
+}
+
+$pesan = &quot;&quot;;
+
+if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
+    if (isset($_POST[&quot;tambah&quot;])) {
+        $nama = trim($_POST[&quot;nama&quot;] ?? &quot;&quot;);
+        $nilaiInput = trim($_POST[&quot;nilai&quot;] ?? &quot;&quot;);
+
+        if ($nama === &quot;&quot; || !is_numeric($nilaiInput) || $nilaiInput &lt; 0 || $nilaiInput &gt; 100) {
+            $pesan = &quot;Nama wajib diisi dan nilai harus berupa angka 0-100.&quot;;
+        } else {
+            $_SESSION[&quot;mahasiswa&quot;][] = [
+                &quot;nama&quot; =&gt; $nama,
+                &quot;nilai&quot; =&gt; (int) $nilaiInput
+            ];
+            $pesan = &quot;Data mahasiswa berhasil ditambahkan.&quot;;
+        }
+    } elseif (isset($_POST[&quot;hapus&quot;])) {
+        $index = (int) $_POST[&quot;hapus&quot;];
+        if (isset($_SESSION[&quot;mahasiswa&quot;][$index])) {
+            unset($_SESSION[&quot;mahasiswa&quot;][$index]);
+            $_SESSION[&quot;mahasiswa&quot;] = array_values($_SESSION[&quot;mahasiswa&quot;]);
+            $pesan = &quot;Data mahasiswa berhasil dihapus.&quot;;
+        }
+    } elseif (isset($_POST[&quot;reset&quot;])) {
+        $_SESSION[&quot;mahasiswa&quot;] = [];
+        $pesan = &quot;Seluruh data berhasil dihapus.&quot;;
+    }
+}
+
+$mahasiswa = $_SESSION[&quot;mahasiswa&quot;];
+$daftarNilai = array_column($mahasiswa, &quot;nilai&quot;);
+$jumlah = count($mahasiswa);
+$rataRata = $jumlah &gt; 0 ? array_sum($daftarNilai) / $jumlah : 0;
+$tertinggi = $jumlah &gt; 0 ? max($daftarNilai) : 0;
+$terendah = $jumlah &gt; 0 ? min($daftarNilai) : 0;
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Daftar Nilai Mahasiswa&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 30px; color: #1f2937; }
+        h1 { font-size: 24px; }
+        form { margin: 10px 0; }
+        input, button { padding: 7px 10px; margin: 3px 2px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { background: #4338ca; color: #fff; border: none; cursor: pointer; }
+        table { border-collapse: collapse; background: #fff; margin-top: 12px; }
+        th, td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: left; }
+        th { background: #eef2ff; }
+        .pesan { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 9px 12px; }
+        .ringkasan { background: #fff; border: 1px solid #d1d5db; padding: 12px; margin-top: 12px; line-height: 1.8; }
+        .lulus { color: #15803d; font-weight: bold; }
+        .remedial { color: #b91c1c; font-weight: bold; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Daftar Nilai Mahasiswa&lt;/h1&gt;
+
+    &lt;?php if ($pesan !== &quot;&quot;): ?&gt;
+        &lt;p class=&quot;pesan&quot;&gt;&lt;?= htmlspecialchars($pesan) ?&gt;&lt;/p&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nama&quot; placeholder=&quot;Nama mahasiswa&quot; required&gt;
+        &lt;input type=&quot;number&quot; name=&quot;nilai&quot; placeholder=&quot;Nilai 0-100&quot; min=&quot;0&quot; max=&quot;100&quot; required&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;tambah&quot;&gt;Tambah&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;table&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;No&lt;/th&gt;
+                &lt;th&gt;Nama&lt;/th&gt;
+                &lt;th&gt;Nilai&lt;/th&gt;
+                &lt;th&gt;Grade&lt;/th&gt;
+                &lt;th&gt;Status&lt;/th&gt;
+                &lt;th&gt;Aksi&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            &lt;?php if ($jumlah === 0): ?&gt;
+                &lt;tr&gt;
+                    &lt;td colspan=&quot;6&quot;&gt;Belum ada data mahasiswa.&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;?php else: ?&gt;
+                &lt;?php foreach ($mahasiswa as $i =&gt; $mhs): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $i + 1 ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($mhs[&quot;nama&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= $mhs[&quot;nilai&quot;] ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= hitungGrade($mhs[&quot;nilai&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;&lt;?= $mhs[&quot;nilai&quot;] &gt;= 70 ? &quot;lulus&quot; : &quot;remedial&quot; ?&gt;&quot;&gt;
+                            &lt;?= statusKelulusan($mhs[&quot;nilai&quot;]) ?&gt;
+                        &lt;/td&gt;
+                        &lt;td&gt;
+                            &lt;form method=&quot;post&quot;&gt;
+                                &lt;input type=&quot;hidden&quot; name=&quot;hapus&quot; value=&quot;&lt;?= $i ?&gt;&quot;&gt;
+                                &lt;button type=&quot;submit&quot;&gt;Hapus&lt;/button&gt;
+                            &lt;/form&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endforeach; ?&gt;
+            &lt;?php endif; ?&gt;
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;div class=&quot;ringkasan&quot;&gt;
+        Jumlah mahasiswa: &lt;strong&gt;&lt;?= $jumlah ?&gt;&lt;/strong&gt;&lt;br&gt;
+        Rata-rata nilai: &lt;strong&gt;&lt;?= number_format($rataRata, 2, &quot;,&quot;, &quot;.&quot;) ?&gt;&lt;/strong&gt;&lt;br&gt;
+        Nilai tertinggi: &lt;strong&gt;&lt;?= $tertinggi ?&gt;&lt;/strong&gt; |
+        Nilai terendah: &lt;strong&gt;&lt;?= $terendah ?&gt;&lt;/strong&gt;
+    &lt;/div&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;reset&quot;&gt;Hapus Semua Data&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+          <h4>Konsep Array yang Dipakai</h4>
+          <ul>
+            <li>Array associative menyimpan pasangan <code>nama</code> dan <code>nilai</code>.</li>
+            <li><code>array_column($mahasiswa, "nilai")</code> mengambil semua nilai menjadi array baru.</li>
+            <li><code>array_sum()</code>, <code>max()</code>, dan <code>min()</code> menghitung statistik kelas.</li>
+            <li>Function <code>hitungGrade()</code> dan <code>statusKelulusan()</code> memisahkan logika dari tampilan.</li>
+            <li><code>session</code> membuat data tetap ada setelah form dikirim.</li>
+          </ul>
+
+          <h4>Alur Program</h4>
+          <ol class="flow">
+            <li>Inisialisasi session dan array mahasiswa.</li>
+            <li>Validasi nama dan nilai (harus angka 0-100).</li>
+            <li>Simpan data baru ke array, atau hapus data berdasarkan indeks.</li>
+            <li>Ambil semua nilai dengan <code>array_column()</code>.</li>
+            <li>Hitung rata-rata, tertinggi, dan terendah.</li>
+            <li>Tampilkan tabel dengan grade dan status setiap mahasiswa.</li>
+          </ol>
+
+          <h4>Contoh Hasil Run</h4>
+          <div class="demo-ui">
+            <h5>Daftar Nilai Mahasiswa</h5>
+            <div class="demo-form">
+              <span class="fake-input">Nina</span>
+              <span class="fake-input">85</span>
+              <span class="fake-btn">Tambah</span>
+            </div>
+            <div class="demo-msg">Data mahasiswa berhasil ditambahkan.</div>
+            <table class="out-table">
+              <tr><th>No</th><th>Nama</th><th>Nilai</th><th>Grade</th><th>Status</th><th>Aksi</th></tr>
+              <tr><td>1</td><td>Nina</td><td>85</td><td>A</td><td>Lulus</td><td>Hapus</td></tr>
+              <tr><td>2</td><td>Danar</td><td>72</td><td>C</td><td>Lulus</td><td>Hapus</td></tr>
+              <tr><td>3</td><td>Lita</td><td>60</td><td>D</td><td>Remedial</td><td>Hapus</td></tr>
+            </table>
+            <p class="demo-total">
+              Jumlah mahasiswa: <strong>3</strong> |
+              Rata-rata: <strong>72,33</strong> |
+              Tertinggi: <strong>85</strong> |
+              Terendah: <strong>60</strong>
+            </p>
+          </div>
+          <p style="margin-top:10px;font-size:.85rem;color:var(--muted);">
+            Danar mendapat grade C tetapi tetap <em>Lulus</em> karena nilainya 72, di atas batas kelulusan 70.
+          </p>
+
+          <h4>Cara Menguji</h4>
+          <ol class="flow">
+            <li>Buka <code>http://localhost/latihanPertemuan8_array/studi_kasus/nilai_mahasiswa.php</code>.</li>
+            <li>Tambahkan data: Nina 85, Danar 72, dan Lita 60.</li>
+            <li>Periksa grade dan status pada tabel.</li>
+            <li>Pastikan rata-rata 72,33, tertinggi 85, dan terendah 60.</li>
+            <li>Hapus data Danar, lalu cek rata-rata berubah menjadi 72,50.</li>
+            <li>Coba masukkan nilai 120 atau nama kosong untuk melihat validasi.</li>
+          </ol>
+
+          <h4>Pengembangan (Opsional)</h4>
+          <ul>
+            <li>Urutkan tabel dari nilai tertinggi menggunakan <code>usort()</code>.</li>
+            <li>Tambahkan fitur pencarian nama dengan <code>stripos()</code>.</li>
+            <li>Simpan data ke file JSON agar tidak hilang saat session berakhir.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ============ KASUS 3 ============ -->
+      <article class="program case-study" id="kasus-3">
+        <div class="program-head">
+          <span class="program-tag">STUDI KASUS 3</span>
+          <h3>Buku Tamu</h3>
+          <span class="php-badge">PHP + SESSION</span>
+        </div>
+        <div class="case-body">
+          <p>
+            Buku tamu digital: pengguna mengirim nama, kota, dan pesan. Program menyimpan
+            setiap pesan sebagai array associative, menampilkannya dalam tabel, mencari
+            berdasarkan nama atau kota, dan menghitung jumlah kota unik.
+          </p>
+          <div class="tag-list">
+            <span>Input pesan</span>
+            <span>Pencarian</span>
+            <span>Filter array</span>
+            <span>Kota unik</span>
+            <span>Session</span>
+          </div>
+          <p style="margin-top:10px;">File: <span class="path">studi_kasus/buku_tamu.php</span></p>
+
+          <h4>Struktur Data</h4>
+          <pre class="code-body"><code class="php">$_SESSION["tamu"] = [
+    ["nama" =&gt; "Andi", "kota" =&gt; "Jakarta", "pesan" =&gt; "Semangat", "waktu" =&gt; "10:15"],
+    ["nama" =&gt; "Budi", "kota" =&gt; "Bandung", "pesan" =&gt; "Mantap", "waktu" =&gt; "10:17"]
+];</code></pre>
+
+          <h4>Source Code Lengkap</h4>
+          <div class="code-head">
+            <span class="code-file"><span class="file-dot"></span> studi_kasus/buku_tamu.php</span>
+            <span class="lock">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Kode dikunci
+            </span>
+          </div>
+          <pre class="code-body long"><code class="php">&lt;?php
+session_start();
+date_default_timezone_set(&quot;Asia/Jakarta&quot;);
+
+if (!isset($_SESSION[&quot;tamu&quot;])) {
+    $_SESSION[&quot;tamu&quot;] = [];
+}
+
+$pesan = &quot;&quot;;
+
+if ($_SERVER[&quot;REQUEST_METHOD&quot;] === &quot;POST&quot;) {
+    if (isset($_POST[&quot;tambah&quot;])) {
+        $nama = trim($_POST[&quot;nama&quot;] ?? &quot;&quot;);
+        $kota = trim($_POST[&quot;kota&quot;] ?? &quot;&quot;);
+        $isi = trim($_POST[&quot;pesan&quot;] ?? &quot;&quot;);
+
+        if ($nama === &quot;&quot; || $kota === &quot;&quot; || $isi === &quot;&quot;) {
+            $pesan = &quot;Nama, kota, dan pesan wajib diisi.&quot;;
+        } else {
+            $_SESSION[&quot;tamu&quot;][] = [
+                &quot;nama&quot; =&gt; $nama,
+                &quot;kota&quot; =&gt; $kota,
+                &quot;pesan&quot; =&gt; $isi,
+                &quot;waktu&quot; =&gt; date(&quot;H:i&quot;)
+            ];
+            $pesan = &quot;Terima kasih, pesan berhasil disimpan.&quot;;
+        }
+    } elseif (isset($_POST[&quot;hapus&quot;])) {
+        $index = (int) $_POST[&quot;hapus&quot;];
+        if (isset($_SESSION[&quot;tamu&quot;][$index])) {
+            unset($_SESSION[&quot;tamu&quot;][$index]);
+            $_SESSION[&quot;tamu&quot;] = array_values($_SESSION[&quot;tamu&quot;]);
+            $pesan = &quot;Pesan berhasil dihapus.&quot;;
+        }
+    } elseif (isset($_POST[&quot;reset&quot;])) {
+        $_SESSION[&quot;tamu&quot;] = [];
+        $pesan = &quot;Buku tamu berhasil dikosongkan.&quot;;
+    }
+}
+
+$tamu = $_SESSION[&quot;tamu&quot;];
+$keyword = trim($_POST[&quot;cari&quot;] ?? &quot;&quot;);
+$tampil = [];
+
+foreach ($tamu as $i =&gt; $data) {
+    if (
+        $keyword === &quot;&quot; ||
+        stripos($data[&quot;nama&quot;], $keyword) !== false ||
+        stripos($data[&quot;kota&quot;], $keyword) !== false
+    ) {
+        $tampil[$i] = $data;
+    }
+}
+
+$kotaUnik = [];
+foreach ($tamu as $data) {
+    if (!in_array($data[&quot;kota&quot;], $kotaUnik)) {
+        $kotaUnik[] = $data[&quot;kota&quot;];
+    }
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Buku Tamu&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 30px; color: #1f2937; }
+        h1 { font-size: 24px; }
+        form { margin: 10px 0; }
+        input, textarea, button { padding: 7px 10px; margin: 3px 2px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { background: #4338ca; color: #fff; border: none; cursor: pointer; }
+        table { border-collapse: collapse; background: #fff; margin-top: 12px; }
+        th, td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: left; vertical-align: top; }
+        th { background: #eef2ff; }
+        .pesan { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 9px 12px; }
+        .ringkasan { background: #fff; border: 1px solid #d1d5db; padding: 12px; margin-top: 12px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Buku Tamu&lt;/h1&gt;
+
+    &lt;?php if ($pesan !== &quot;&quot;): ?&gt;
+        &lt;p class=&quot;pesan&quot;&gt;&lt;?= htmlspecialchars($pesan) ?&gt;&lt;/p&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;input type=&quot;text&quot; name=&quot;nama&quot; placeholder=&quot;Nama&quot; required&gt;
+        &lt;input type=&quot;text&quot; name=&quot;kota&quot; placeholder=&quot;Kota&quot; required&gt;
+        &lt;textarea name=&quot;pesan&quot; placeholder=&quot;Pesan&quot; required&gt;&lt;/textarea&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;tambah&quot;&gt;Kirim&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;input type=&quot;text&quot; name=&quot;cari&quot; placeholder=&quot;Cari nama atau kota&quot; value=&quot;&lt;?= htmlspecialchars($keyword) ?&gt;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Cari&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;table&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;No&lt;/th&gt;
+                &lt;th&gt;Nama&lt;/th&gt;
+                &lt;th&gt;Kota&lt;/th&gt;
+                &lt;th&gt;Pesan&lt;/th&gt;
+                &lt;th&gt;Waktu&lt;/th&gt;
+                &lt;th&gt;Aksi&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            &lt;?php if (count($tampil) === 0): ?&gt;
+                &lt;tr&gt;
+                    &lt;td colspan=&quot;6&quot;&gt;Tidak ada data yang ditampilkan.&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;?php else: ?&gt;
+                &lt;?php $no = 1; ?&gt;
+                &lt;?php foreach ($tampil as $i =&gt; $data): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $no++ ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($data[&quot;nama&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($data[&quot;kota&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($data[&quot;pesan&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($data[&quot;waktu&quot;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;
+                            &lt;form method=&quot;post&quot;&gt;
+                                &lt;input type=&quot;hidden&quot; name=&quot;hapus&quot; value=&quot;&lt;?= $i ?&gt;&quot;&gt;
+                                &lt;button type=&quot;submit&quot;&gt;Hapus&lt;/button&gt;
+                            &lt;/form&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endforeach; ?&gt;
+            &lt;?php endif; ?&gt;
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;div class=&quot;ringkasan&quot;&gt;
+        Total tamu: &lt;strong&gt;&lt;?= count($tamu) ?&gt;&lt;/strong&gt; |
+        Kota unik: &lt;strong&gt;&lt;?= count($kotaUnik) ?&gt;&lt;/strong&gt;
+        &lt;?php if ($keyword !== &quot;&quot;): ?&gt;
+            | Hasil pencarian &quot;&lt;?= htmlspecialchars($keyword) ?&gt;&quot;: &lt;strong&gt;&lt;?= count($tampil) ?&gt;&lt;/strong&gt;
+        &lt;?php endif; ?&gt;
+    &lt;/div&gt;
+
+    &lt;form method=&quot;post&quot;&gt;
+        &lt;button type=&quot;submit&quot; name=&quot;reset&quot;&gt;Kosongkan Buku Tamu&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+          <h4>Konsep Array yang Dipakai</h4>
+          <ul>
+            <li>Array associative menyimpan empat field: nama, kota, pesan, dan waktu.</li>
+            <li>Pencarian dilakukan dengan <code>foreach</code> + <code>stripos()</code> agar tidak peka huruf besar/kecil.</li>
+            <li>Hasil filter disimpan di array baru <code>$tampil</code> dengan indeks asli dipertahankan.</li>
+            <li><code>in_array()</code> dipakai untuk memastikan kota hanya dihitung sekali.</li>
+            <li><code>count()</code> menghitung total tamu, hasil pencarian, dan jumlah kota unik.</li>
+          </ul>
+
+          <h4>Alur Program</h4>
+          <ol class="flow">
+            <li>Inisialisasi session dan array tamu.</li>
+            <li>Proses kirim pesan, hapus pesan, atau kosongkan buku tamu.</li>
+            <li>Ambil keyword pencarian dari form (jika ada).</li>
+            <li>Filter array tamu berdasarkan nama atau kota.</li>
+            <li>Hitung kota unik menggunakan loop + <code>in_array()</code>.</li>
+            <li>Tampilkan tabel hasil dan ringkasan statistik.</li>
+          </ol>
+
+          <h4>Contoh Hasil Run</h4>
+          <div class="demo-ui">
+            <h5>Buku Tamu</h5>
+            <div class="demo-form">
+              <span class="fake-input">Andi</span>
+              <span class="fake-input">Jakarta</span>
+              <span class="fake-input">Semangat</span>
+              <span class="fake-btn">Kirim</span>
+            </div>
+            <div class="demo-msg">Terima kasih, pesan berhasil disimpan.</div>
+            <table class="out-table">
+              <tr><th>No</th><th>Nama</th><th>Kota</th><th>Pesan</th><th>Waktu</th><th>Aksi</th></tr>
+              <tr><td>1</td><td>Andi</td><td>Jakarta</td><td>Semangat</td><td>10:15</td><td>Hapus</td></tr>
+              <tr><td>2</td><td>Budi</td><td>Bandung</td><td>Mantap</td><td>10:17</td><td>Hapus</td></tr>
+              <tr><td>3</td><td>Citra</td><td>Jakarta</td><td>Terima kasih</td><td>10:20</td><td>Hapus</td></tr>
+            </table>
+            <p class="demo-total">Total tamu: <strong>3</strong> | Kota unik: <strong>2</strong></p>
+          </div>
+
+          <p style="margin-top:14px;font-size:.85rem;color:var(--muted);">
+            Contoh hasil pencarian dengan keyword <code>jakarta</code>:
+          </p>
+          <div class="demo-ui" style="margin-top:6px;">
+            <div class="demo-form">
+              <span class="fake-input">jakarta</span>
+              <span class="fake-btn">Cari</span>
+            </div>
+            <table class="out-table">
+              <tr><th>No</th><th>Nama</th><th>Kota</th><th>Pesan</th><th>Waktu</th><th>Aksi</th></tr>
+              <tr><td>1</td><td>Andi</td><td>Jakarta</td><td>Semangat</td><td>10:15</td><td>Hapus</td></tr>
+              <tr><td>2</td><td>Citra</td><td>Jakarta</td><td>Terima kasih</td><td>10:20</td><td>Hapus</td></tr>
+            </table>
+            <p class="demo-total">
+              Total tamu: <strong>3</strong> | Kota unik: <strong>2</strong> |
+              Hasil pencarian "jakarta": <strong>2</strong>
+            </p>
+          </div>
+
+          <h4>Cara Menguji</h4>
+          <ol class="flow">
+            <li>Buka <code>http://localhost/latihanPertemuan8_array/studi_kasus/buku_tamu.php</code>.</li>
+            <li>Tambahkan tiga tamu: Andi (Jakarta), Budi (Bandung), Citra (Jakarta).</li>
+            <li>Pastikan total tamu 3 dan kota unik 2.</li>
+            <li>Cari <code>jakarta</code>; seharusnya muncul 2 data (Andi dan Citra).</li>
+            <li>Hapus Budi, lalu cek total tamu menjadi 2 dan kota unik menjadi 1.</li>
+            <li>Coba cari dengan huruf kapital <code>JAKARTA</code> untuk membuktikan <code>stripos()</code> tidak peka huruf.</li>
+          </ol>
+
+          <h4>Pengembangan (Opsional)</h4>
+          <ul>
+            <li>Tambahkan filter berdasarkan kota menggunakan dropdown.</li>
+            <li>Urutkan tamu berdasarkan waktu terbaru.</li>
+            <li>Batasi panjang pesan dan validasi dengan <code>strlen()</code>.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 05 RUBRIK ==================== -->
+    <section class="section" id="rubrik">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <h2>Rubrik Penilaian &amp; Pengumpulan</h2>
+      </div>
+      <p class="intro">
+        Gunakan rubrik ini untuk menilai diri sendiri sebelum mengumpulkan.
+        Fokus penilaian bukan hanya hasil akhir, tetapi juga proses berpikir dan kerapian kode.
+      </p>
+
+      <div class="table-wrap">
+        <table class="doc">
+          <thead>
+            <tr><th>Bagian</th><th>Yang Dinilai</th><th>Bobot</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A — Prediksi Output</td><td>Output benar dan alasan tepat (5 soal)</td><td>15</td></tr>
+            <tr><td>B — Cari Kesalahan</td><td>Pesan error, penyebab, dan perbaikan benar (5 soal)</td><td>20</td></tr>
+            <tr><td>C — Trace Perulangan</td><td>Tabel trace lengkap dan output akhir benar (5 soal)</td><td>15</td></tr>
+            <tr><td>D — Studi Kasus 1</td><td>Keranjang berjalan, total benar, hapus berfungsi</td><td>15</td></tr>
+            <tr><td>D — Studi Kasus 2</td><td>Grade/status benar, statistik benar, validasi berjalan</td><td>15</td></tr>
+            <tr><td>D — Studi Kasus 3</td><td>Pencarian, hapus, dan statistik kota benar</td><td>15</td></tr>
+            <tr><td>Kerapian</td><td>Penamaan variabel, validasi, escaping output, tidak ada warning</td><td>5</td></tr>
+            <tr><td><strong>Total</strong></td><td></td><td><strong>100</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin:26px 0 10px;font-size:1.02rem;">Ketentuan Pengumpulan</h4>
+      <ol class="flow">
+        <li>Kerjakan Bagian A–C di kertas atau dokumen, lalu cocokkan dengan kunci jawaban.</li>
+        <li>Jalankan tiga studi kasus melalui XAMPP dan ambil screenshot hasilnya.</li>
+        <li>Kumpulkan file <code>.php</code> (boleh dikembangkan) beserta screenshot.</li>
+        <li>Pastikan tidak ada <code>Warning</code>, <code>Notice</code>, atau <code>Fatal error</code> saat program dijalankan.</li>
+        <li>Nilai tambah diberikan untuk fitur tambahan yang relevan, misalnya pencarian, sorting, atau validasi lanjutan.</li>
+      </ol>
+
+      <h4 style="margin:26px 0 10px;font-size:1.02rem;">Checklist Sebelum Mengumpulkan</h4>
+      <ul class="flow">
+        <li>Semua soal prediksi, debug, dan trace sudah dikerjakan tanpa membuka kunci lebih dulu.</li>
+        <li>Tiga studi kasus berjalan dan data bertahan saat form dikirim.</li>
+        <li>Input kosong atau tidak valid ditolak dengan pesan yang jelas.</li>
+        <li>Semua output dari input pengguna melewati <code>htmlspecialchars()</code>.</li>
+        <li>Indeks array dirapikan dengan <code>array_values()</code> setelah penghapusan.</li>
+        <li>Tidak ada data yang hilang atau terduplikasi saat menambah dan menghapus item.</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Tips Belajar</strong>
+        Jika jawabanmu salah, jangan langsung mengganti dengan kunci. Jalankan kodenya,
+        ubah satu baris, lalu amati perbedaannya. Cara ini jauh lebih efektif daripada menghafal output.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>Latihan Array — Algoritma &amp; Pemrograman Dasar</strong><br>
+      18 soal &middot; 3 studi kasus &middot; PHP 8.2 &middot; Seluruh kode telah diuji.
+    </footer>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  Source code dikunci dan tidak dapat disalin.
+</div>
+
+<script>
+  /* ---------- Syntax highlighting ---------- */
+  (function () {
+    var ESC = function (s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    };
+    var TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\$[A-Za-z_]\w*)|\b(echo|foreach|endforeach|as|function|return|if|else|elseif|for|while|global|unset|array|true|false|null|die|include|require|break|continue|session_start)\b|\b(\d+(?:\.\d+)?)\b/g;
+
+    document.querySelectorAll("code.php").forEach(function (code) {
+      var raw = code.textContent;
+      var html = ESC(raw).replace(TOKEN, function (m, com, str, variable, kw, num) {
+        if (com) return '<span class="tok-com">' + m + '</span>';
+        if (str) return '<span class="tok-str">' + m + '</span>';
+        if (variable) return '<span class="tok-var">' + m + '</span>';
+        if (kw) return '<span class="tok-kw">' + m + '</span>';
+        return '<span class="tok-num">' + m + '</span>';
+      });
+
+      code.innerHTML = html.split("\n").map(function (line) {
+        return '<span class="line">' + (line.length ? line : " ") + '</span>';
+      }).join("");
+    });
+  })();
+
+  /* ---------- Copy protection ---------- */
+  (function () {
+    var toast = document.getElementById("toast");
+    var toastTimer = null;
+
+    function showToast() {
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 1900);
+    }
+
+    function insideCode(node) {
+      if (!node) return false;
+      var el = node.nodeType === 1 ? node : node.parentElement;
+      return !!(el && el.closest && el.closest(".code-body"));
+    }
+
+    document.querySelectorAll(".code-body").forEach(function (block) {
+      block.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        showToast();
+      });
+      block.addEventListener("dragstart", function (e) {
+        e.preventDefault();
+      });
+      block.addEventListener("selectstart", function (e) {
+        e.preventDefault();
+      });
+    });
+
+    document.addEventListener("copy", function (e) {
+      var sel = window.getSelection();
+      if (sel && (insideCode(sel.anchorNode) || insideCode(sel.focusNode))) {
+        e.preventDefault();
+        if (e.clipboardData) {
+          e.clipboardData.setData("text/plain", "");
+        }
+        showToast();
+      }
+    });
+
+    document.addEventListener("cut", function (e) {
+      var sel = window.getSelection();
+      if (sel && (insideCode(sel.anchorNode) || insideCode(sel.focusNode))) {
+        e.preventDefault();
+        showToast();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && ["c", "x", "a"].indexOf(e.key.toLowerCase()) !== -1) {
+        var sel = window.getSelection();
+        if (sel && (insideCode(sel.anchorNode) || insideCode(sel.focusNode))) {
+          e.preventDefault();
+          showToast();
+        }
+      }
+    });
+  })();
+
+  /* ---------- Reading progress ---------- */
+  (function () {
+    var bar = document.getElementById("readingBar");
+    function update() {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      bar.style.width = p + "%";
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
+
+  /* ---------- TOC scroll spy ---------- */
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+    var sections = links.map(function (link) {
+      return document.getElementById(link.getAttribute("href").slice(1));
+    }).filter(Boolean);
+
+    function spy() {
+      var marker = window.scrollY + 140;
+      var current = sections[0];
+
+      sections.forEach(function (section) {
+        var top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) current = section;
+      });
+
+      var doc = document.documentElement;
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+        current = sections[sections.length - 1];
+      }
+
+      links.forEach(function (link) {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + current.id);
+      });
+    }
+
+    window.addEventListener("scroll", spy, { passive: true });
+    window.addEventListener("resize", spy);
+    spy();
+  })();
+</script>
+</body>
+</html>

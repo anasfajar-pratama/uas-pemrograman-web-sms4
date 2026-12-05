@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modul Mesin Abstrak</title>
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        padding: 24px 16px 60px;
+        background: #f5f6f8;
+        color: #1f2937;
+        font: 15px/1.7 "Segoe UI", Arial, sans-serif;
+    }
+
+    .wrap { max-width: 780px; margin: 0 auto; }
+
+    header {
+        padding-bottom: 18px;
+        border-bottom: 2px solid #1f2937;
+        margin-bottom: 26px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.9rem; line-height: 1.2; }
+    header p { margin: 0; color: #6b7280; }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 16px;
+    }
+
+    nav a {
+        padding: 5px 11px;
+        border: 1px solid #d7dce5;
+        border-radius: 999px;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    nav a:hover { border-color: #1f2937; }
+
+    section {
+        margin-bottom: 34px;
+        padding: 22px;
+        border: 1px solid #e3e7ee;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    h2 {
+        margin: 0 0 4px;
+        font-size: 1.35rem;
+    }
+
+    h2 span {
+        display: inline-block;
+        margin-right: 8px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #1f2937;
+        color: #fff;
+        font-size: 12px;
+        vertical-align: 3px;
+    }
+
+    h3 {
+        margin: 20px 0 6px;
+        font-size: 1rem;
+    }
+
+    .pengantar { margin: 0 0 14px; color: #4b5563; }
+
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+    li { margin-bottom: 4px; }
+
+    code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: #f1f2f5;
+        color: #b45309;
+        font-family: Consolas, monospace;
+        font-size: 0.88em;
+    }
+
+    .kode {
+        margin: 10px 0 14px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #1f2937;
+    }
+
+    .kode .bar {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 12px;
+        background: #111827;
+        color: #9ca3af;
+        font-family: Consolas, monospace;
+        font-size: 11px;
+    }
+
+    .kode .bar span:last-child { color: #fbbf24; }
+
+    .kode pre {
+        margin: 0;
+        padding: 14px;
+        max-height: 340px;
+        overflow: auto;
+        color: #e5e7eb;
+        font-family: Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.65;
+        white-space: pre;
+        user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select: none;
+    }
+
+    .kode pre::selection { background: transparent; }
+
+    .penjelasan {
+        margin: 12px 0 0;
+        padding: 14px;
+        border-left: 3px solid #2563eb;
+        border-radius: 0 9px 9px 0;
+        background: #f8f9fb;
+        font-size: 13.5px;
+    }
+
+    .penjelasan b { display: block; margin-bottom: 4px; }
+    .penjelasan p { margin: 0 0 6px; }
+    .penjelasan p:last-child { margin: 0; }
+
+    .tips {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 9px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        font-size: 13.5px;
+    }
+
+    .analogi {
+        margin: 12px 0 14px;
+        padding: 15px 16px;
+        border-radius: 10px;
+        background: #eef6ff;
+        border: 1px solid #cfe3ff;
+        font-size: 13.5px;
+    }
+
+    .analogi b.judul {
+        display: block;
+        margin-bottom: 6px;
+        color: #1d4ed8;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .analogi p { margin: 0 0 8px; }
+    .analogi p:last-child { margin: 0; }
+
+    .langkah-banding {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 12px 0 0;
+        font-size: 13px;
+    }
+
+    .langkah-banding > div {
+        padding: 12px 14px;
+        border-radius: 9px;
+        border: 1px solid #e3e7ee;
+        background: #fbfcfd;
+    }
+
+    .langkah-banding h4 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .langkah-banding .buruk { border-color: #f3d0cb; background: #fdf5f4; }
+    .langkah-banding .buruk h4 { color: #b91c1c; }
+    .langkah-banding .baik { border-color: #c9e6d4; background: #f4fbf6; }
+    .langkah-banding .baik h4 { color: #15803d; }
+
+    .langkah-banding ol { margin: 0; padding-left: 18px; }
+    .langkah-banding li { margin-bottom: 3px; }
+
+    .banding {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 13.5px;
+    }
+
+    .banding th {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e3e7ee;
+        color: #6b7280;
+        font-size: 11px;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .banding td {
+        padding: 9px 10px;
+        border-bottom: 1px solid #eef0f4;
+        vertical-align: top;
+    }
+
+    .banding tr:last-child td { border-bottom: 0; }
+
+    footer {
+        margin-top: 30px;
+        color: #9ca3af;
+        font-size: 12.5px;
+        text-align: center;
+    }
+
+    #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        background: #111827;
+        color: #fff;
+        font-size: 13px;
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        transition: 0.2s;
+        pointer-events: none;
+    }
+
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 620px) {
+        .langkah-banding { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+        body { padding: 16px 11px 40px; }
+        section { padding: 16px; }
+        h1 { font-size: 1.5rem; }
+        .kode pre { font-size: 11.5px; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>Modul Mesin Abstrak</h1>
+        <p>Algoritma dan Pemrograman Dasar &middot; PHP</p>
+        <nav>
+            <a href="#pengantar">Pengantar</a>
+            <a href="#karakter">Mesin Karakter</a>
+            <a href="#integer">Mesin Integer</a>
+            <a href="#couple">Mesin Couple</a>
+            <a href="#kata">Mesin Kata</a>
+            <a href="#banding">Perbandingan</a>
+        </nav>
+    </header>
+
+    <section id="pengantar">
+        <h2><span>0</span>Pengantar</h2>
+
+        <p class="pengantar">
+            Bayangkan kamu jadi petugas di pabrik. Di depanmu ada <b>konveyor</b> (conveyor belt) yang
+            membawa barang satu per satu. Tugasmu: ambil satu barang, periksa, taruh di keranjang, lalu ambil barang
+            berikutnya. Begitu terus sampai konveyornya kosong.
+        </p>
+        <p>
+            Itulah gambaran paling gampang dari <b>mesin abstrak</b>. Disebut "abstrak" karena kita
+            tidak peduli barangnya apa. Yang penting cuma tiga hal:
+        </p>
+
+        <ol>
+            <li><b>Konveyornya</b> &mdash; di pelajaran disebut <i>pita</i>. Tempat data lewat, satu per satu.</li>
+            <li><b>Posisi tanganmu</b> &mdash; lagi memegang barang ke berapa.</li>
+            <li><b>Tugasmu</b> &mdash; apa yang kamu lakukan pada barang yang sedang dipegang.</li>
+        </ol>
+
+        <p>Yang membedakan jenis mesin cuma <b>barang yang lewat di konveyor</b>:</p>
+        <ul>
+            <li><b>Mesin karakter</b> &rarr; barangnya satu huruf. Mirip saat mengeja nama.</li>
+            <li><b>Mesin integer</b> &rarr; barangnya satu angka. Mirip kasir menjumlah harga.</li>
+            <li><b>Mesin couple</b> &rarr; barangnya sepasang, tidak boleh dipisah. Mirip nota "barang + harga".</li>
+            <li><b>Mesin kata</b> &rarr; barangnya satu kata. Mirip membaca pesan chat.</li>
+        </ul>
+
+        <h3>Kenapa harus pakai kelas abstrak?</h3>
+        <p>
+            Sebelum melihat kodenya, bayangkan kamu punya warkop kecil bernama <b>Kopi Senja</b>.
+        </p>
+
+        <div class="analogi">
+            <b class="judul">Analogi: papan resep di warkop</b>
+            <p>
+                Di warkop, semua minuman dibuat dengan urutan yang sama:
+                <b>ambil gelas &rarr; isi bahan &rarr; aduk &rarr; sajikan</b>.
+            </p>
+            <p>
+                Urutan itu ditulis sekali di papan resep. Yang berbeda hanya isi bahannya:
+                kopi pakai kopi, teh pakai teh, susu pakai susu.
+            </p>
+            <p>
+                Papan resep itu = <b>kelas abstrak</b>. Bagian "isi bahan" = <b>fungsi abstract</b>
+                yang wajib diisi tiap minuman. Minuman itu sendiri = <b>kelas turunan</b>.
+            </p>
+        </div>
+
+        <p>
+            Kalau tidak pakai papan resep, tiap minuman harus ditulis dari nol. Repot, dan urutannya
+            bisa beda-beda. Dengan papan resep, bagian yang sama sudah beres, kamu tinggal isi
+            bagian yang berbeda.
+        </p>
+
+        <div class="langkah-banding">
+            <div class="buruk">
+                <h4>Tanpa kelas abstrak</h4>
+                <ol>
+                    <li>Resep kopi: tulis semua 4 langkah.</li>
+                    <li>Resep teh: tulis lagi 4 langkah.</li>
+                    <li>Resep susu: tulis lagi 4 langkah.</li>
+                    <li>Urutan berubah? Edit tiga resep.</li>
+                </ol>
+            </div>
+            <div class="baik">
+                <h4>Dengan kelas abstrak</h4>
+                <ol>
+                    <li>Papan resep: tulis 4 langkah sekali.</li>
+                    <li>Kopi: isi bahan saja.</li>
+                    <li>Teh: isi bahan saja.</li>
+                    <li>Urutan berubah? Edit satu tempat.</li>
+                </ol>
+            </div>
+        </div>
+
+        <p style="margin-top:14px;">
+            Intinya cuma ini: <b>bagian yang sama ditulis sekali, bagian yang beda diisi sendiri-sendiri</b>.
+            Kode jadi lebih pendek, dan kalau ada perbaikan, kamu cukup mengubah satu tempat.
+        </p>
+
+        <p>Di kode, papan resep itu ditulis seperti ini:</p>
+
+        <div class="kode">
+            <div class="bar"><span>contoh-resep.php</span><span>contoh</span></div>
+            <pre>&lt;?php
+// Papan resep dasar (kelas abstrak)
+abstract class Mesin
+{
+    protected $data;
+
+    public function __construct($data)
+    {
+        $this-&gt;data = $data;
+    }
+
+    // Langkah yang wajib diisi sendiri
+    abstract public function jalankan();
+}
+
+// Resep yang sudah diisi
+class Cetak extends Mesin
+{
+    public function jalankan()
+    {
+        return $this-&gt;data;
+    }
+}</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Cara membacanya</b>
+            <p><code>abstract class Mesin</code> &mdash; papan resep dasarnya. Tidak bisa dipakai langsung, sama seperti papan resep bukan minuman.</p>
+            <p><code>abstract public function jalankan()</code> &mdash; langkah yang wajib diisi. Belum ada isinya sama sekali.</p>
+            <p><code>class Cetak extends Mesin</code> &mdash; resep yang mengisi langkah itu. Kata <code>extends</code> artinya "memakai papan resep dasar tadi".</p>
+            <p><code>return $this-&gt;data;</code> &mdash; isi langkahnya. Bagian inilah yang berbeda di setiap mesin.</p>
+        </div>
+
+        <div class="tips">
+            <b>Jujur saja:</b> kalau kamu cuma butuh satu mesin, kelas abstrak memang terasa ribet.
+            Untuk satu perhitungan sederhana, fungsi biasa sudah cukup &mdash; contohnya
+            <code>hitungvokal.php</code> di folder Latihan11. Kelas abstrak baru berguna kalau ada
+            <b>beberapa versi</b> dengan cara kerja yang sama, seperti 12 contoh di modul ini.
+        </div>
+
+        <h3>Kalau warkopnya jadi soal mesin abstrak</h3>
+        <p>
+            Masih dengan <b>Kopi Senja</b>. Isi konveyornya bisa berbeda-beda, tergantung apa yang
+            ingin kamu kerjakan.
+        </p>
+
+        <table class="banding">
+            <tr>
+                <th>Mesin</th>
+                <th>Data di warkop</th>
+                <th>Yang dikerjakan</th>
+            </tr>
+            <tr>
+                <td><b>Karakter</b></td>
+                <td>Nama menu "es teh" dibaca per huruf</td>
+                <td>Mengeja nama menu di struk, atau menghitung huruf vokalnya.</td>
+            </tr>
+            <tr>
+                <td><b>Integer</b></td>
+                <td>Daftar harga: 5.000, 8.000, 12.000</td>
+                <td>Menjumlah total belanja pelanggan.</td>
+            </tr>
+            <tr>
+                <td><b>Couple</b></td>
+                <td>Pasangan (menu, harga): ("es teh", 5000)</td>
+                <td>Mencetak nota, karena harga tidak berguna tanpa nama menunya.</td>
+            </tr>
+            <tr>
+                <td><b>Kata</b></td>
+                <td>Pesanan "es teh manis" dibaca per kata</td>
+                <td>Menghitung jumlah kata, atau mencari kata terpanjang.</td>
+            </tr>
+        </table>
+    </section>
+
+    <section id="karakter">
+        <h2><span>1</span>Mesin Karakter</h2>
+
+        <p class="pengantar">
+            Coba eja namamu: A-N-I. Kamu menyebut satu huruf, lalu huruf berikutnya.
+            Itulah mesin karakter: barang yang lewat di konveyor adalah <b>satu huruf</b>.
+        </p>
+
+        <div class="analogi">
+            <b class="judul">Analogi: mengeja nama</b>
+            <p>
+                Waktu ditanya "namamu siapa?", kamu tidak menjawab dalam satu tarikan napas.
+                Kamu menyebut hurufnya satu per satu. Sambil menyebut, kamu bisa sekalian menghitung
+                "ada berapa huruf vokal di namaku, ya?".
+            </p>
+            <p>
+                Begitu juga mesin ini: satu huruf dipegang, diperiksa, lalu pindah ke huruf sebelahnya.
+            </p>
+        </div>
+
+        <p>Biasanya dipakai untuk:</p>
+        <ul>
+            <li>menghitung ada berapa huruf vokal di sebuah kalimat,</li>
+            <li>menghitung ada berapa huruf, angka, dan spasi,</li>
+            <li>membalik teks, misalnya "kodok" dibaca dari belakang tetap "kodok".</li>
+        </ul>
+
+        <p>Cara kerjanya:</p>
+        <ol>
+            <li>Simpan teksnya dulu.</li>
+            <li>Mulai dari huruf pertama.</li>
+            <li>Cek huruf itu, lalu pindah ke huruf berikutnya sampai habis.</li>
+        </ol>
+
+        <p>Tiga contoh pertama memakai formulir dasar yang sama. Perhatikan bagian <code>jalankan()</code> saja, karena di situlah bedanya. Contoh keempat menunjukkan satu mesin yang langsung punya tiga kebisaan. Contoh kelima memanggil keempat mesin itu dari satu halaman. Contoh keenam memisahkan definisi kelas ke file lain, jadi halaman view tinggal memanggilnya.</p>
+
+        <h3>Source code 1: Menghitung vokal</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/01_hitung_vokal.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/01_hitung_vokal.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    // Aturan mesin. Wajib diisi oleh kelas turunan.
+    abstract public function jalankan();
+}
+
+// Kelas turunan: menghitung huruf vokal
+class PenghitungVokal extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $vokal = [&#039;a&#039;, &#039;e&#039;, &#039;i&#039;, &#039;o&#039;, &#039;u&#039;, &#039;A&#039;, &#039;E&#039;, &#039;I&#039;, &#039;O&#039;, &#039;U&#039;];
+        $jumlah = 0;
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            if (in_array($this-&gt;teks[$i], $vokal)) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;Halo dunia&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;Halo dunia&#039;;
+}
+
+$mesin = new PenghitungVokal($teks);
+$jumlah = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 1 - Menghitung Vokal&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;1. Menghitung Huruf Vokal&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Mesin membaca teks satu huruf sekali, lalu menghitung vokalnya.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan kata&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Hitung&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Jumlah huruf vokal dalam &quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; adalah &lt;b&gt;&lt;?= $jumlah ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Huruf&lt;/th&gt;&lt;th&gt;Vokal?&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; strlen($teks); $i++): ?&gt;
+                    &lt;?php $vokal = in_array($teks[$i], [&#039;a&#039;, &#039;e&#039;, &#039;i&#039;, &#039;o&#039;, &#039;u&#039;, &#039;A&#039;, &#039;E&#039;, &#039;I&#039;, &#039;O&#039;, &#039;U&#039;]); ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $teks[$i] === &#039; &#039; ? &#039;(spasi)&#039; : htmlspecialchars($teks[$i]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;&lt;?= $vokal ? &#039;hit&#039; : &#039;&#039; ?&gt;&quot;&gt;&lt;?= $vokal ? &#039;ya&#039; : &#039;tidak&#039; ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>abstract class MesinKarakter</code> &mdash; formulir dasarnya. Isinya cuma menyimpan teks dan mewajibkan fungsi <code>jalankan()</code>. Dia sendiri tidak menghitung apa pun.</p>
+            <p><code>PenghitungVokal extends MesinKarakter</code> &mdash; formulir yang sudah diisi. Tugasnya khusus menghitung vokal.</p>
+            <p><code>for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++)</code> &mdash; berjalan dari huruf pertama sampai terakhir, seperti menunjuk satu per satu.</p>
+            <p><code>in_array($this-&gt;teks[$i], $vokal)</code> &mdash; mengecek: huruf yang sedang dipegang ini vokal atau bukan?</p>
+            <p><code>$jumlah++</code> &mdash; kalau iya, hitungannya ditambah satu.</p>
+        </div>
+
+        <h3>Source code 2: Statistik karakter</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/02_statistik_karakter.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/02_statistik_karakter.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    abstract public function jalankan();
+}
+
+// Kelas turunan: menghitung jenis karakter
+class StatistikKarakter extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $hasil = [&#039;huruf&#039; =&gt; 0, &#039;angka&#039; =&gt; 0, &#039;spasi&#039; =&gt; 0, &#039;lainnya&#039; =&gt; 0];
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            $huruf = $this-&gt;teks[$i];
+
+            if (ctype_alpha($huruf)) {
+                $hasil[&#039;huruf&#039;]++;
+            } elseif (ctype_digit($huruf)) {
+                $hasil[&#039;angka&#039;]++;
+            } elseif ($huruf === &#039; &#039;) {
+                $hasil[&#039;spasi&#039;]++;
+            } else {
+                $hasil[&#039;lainnya&#039;]++;
+            }
+        }
+
+        return $hasil;
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;PHP 8 mudah, 100% seru!&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;PHP 8 mudah, 100% seru!&#039;;
+}
+
+$mesin = new StatistikKarakter($teks);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 2 - Statistik Karakter&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;2. Statistik Karakter&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Setiap huruf dicek jenisnya, lalu penghitungnya ditambah satu.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan teks&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Hitung&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Teks: &quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>$hasil = ['huruf' =&gt; 0, 'angka' =&gt; 0, ...]</code> &mdash; menyiapkan empat keranjang hitungan, semuanya mulai dari nol.</p>
+            <p><code>ctype_alpha($huruf)</code> &mdash; mengecek apakah karakter ini sebuah huruf.</p>
+            <p><code>ctype_digit($huruf)</code> &mdash; mengecek apakah karakter ini sebuah angka.</p>
+            <p><code>$hasil['huruf']++</code> &mdash; menambah isi keranjang "huruf" sebanyak satu.</p>
+            <p><code>return $hasil;</code> &mdash; mengembalikan keempat hitungan sekaligus dalam satu array.</p>
+        </div>
+
+        <h3>Source code 3: Membalik teks</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/03_balik_kata.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/03_balik_kata.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    abstract public function jalankan();
+}
+
+// Kelas turunan: membalik urutan huruf
+class PembalikTeks extends MesinKarakter
+{
+    public function jalankan()
+    {
+        return strrev($this-&gt;teks);
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;Mesin Abstrak&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;Mesin Abstrak&#039;;
+}
+
+$mesin = new PembalikTeks($teks);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 3 - Membalik Teks&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;3. Membalik Teks&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Mesin membaca teks dari depan, lalu menyusunnya kembali dari belakang.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan teks&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Balik&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Masukan : &lt;?= htmlspecialchars($teks) ?&gt;
+Hasil   : &lt;b&gt;&lt;?= htmlspecialchars($hasil) ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Posisi&lt;/th&gt;&lt;th&gt;Huruf asli&lt;/th&gt;&lt;th&gt;Huruf hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; strlen($teks); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $i + 1 ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= $teks[$i] === &#039; &#039; ? &#039;(spasi)&#039; : htmlspecialchars($teks[$i]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[$i] === &#039; &#039; ? &#039;(spasi)&#039; : htmlspecialchars($hasil[$i]) ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>strrev($this-&gt;teks)</code> &mdash; fungsi bawaan PHP untuk membalik urutan huruf. "Halo" berubah menjadi "olaH".</p>
+            <p>Isi <code>jalankan()</code> cuma satu baris, karena PHP sudah menyediakan fungsinya.</p>
+            <p>Kalau ingin dibuat manual, bisa memakai perulangan dari huruf terakhir sampai huruf pertama. Untuk pemula, <code>strrev()</code> lebih mudah dibaca.</p>
+        </div>
+
+        <h3>Source code 4: Tiga kemampuan sekaligus</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/04_tiga_kemampuan.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/04_tiga_kemampuan.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    // Tiga kebisaan mesin. Wajib diisi oleh kelas turunan.
+    abstract public function hitungVokal();
+    abstract public function statistikKarakter();
+    abstract public function balikKata();
+
+    // Aturan mesin. Wajib diisi oleh kelas turunan.
+    abstract public function jalankan();
+}
+
+// Kelas turunan: satu mesin dengan tiga kebisaan
+class MesinKarakterLengkap extends MesinKarakter
+{
+    public function hitungVokal()
+    {
+        $vokal = [&#039;a&#039;, &#039;e&#039;, &#039;i&#039;, &#039;o&#039;, &#039;u&#039;, &#039;A&#039;, &#039;E&#039;, &#039;I&#039;, &#039;O&#039;, &#039;U&#039;];
+        $jumlah = 0;
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            if (in_array($this-&gt;teks[$i], $vokal)) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
+    }
+
+    public function statistikKarakter()
+    {
+        $hasil = [&#039;huruf&#039; =&gt; 0, &#039;angka&#039; =&gt; 0, &#039;spasi&#039; =&gt; 0, &#039;lainnya&#039; =&gt; 0];
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            $huruf = $this-&gt;teks[$i];
+
+            if (ctype_alpha($huruf)) {
+                $hasil[&#039;huruf&#039;]++;
+            } elseif (ctype_digit($huruf)) {
+                $hasil[&#039;angka&#039;]++;
+            } elseif ($huruf === &#039; &#039;) {
+                $hasil[&#039;spasi&#039;]++;
+            } else {
+                $hasil[&#039;lainnya&#039;]++;
+            }
+        }
+
+        return $hasil;
+    }
+
+    public function balikKata()
+    {
+        return strrev($this-&gt;teks);
+    }
+
+    // Satu kali jalan, ketiga kebisaan dipanggil sekaligus
+    public function jalankan()
+    {
+        return [
+            &#039;vokal&#039; =&gt; $this-&gt;hitungVokal(),
+            &#039;statistik&#039; =&gt; $this-&gt;statistikKarakter(),
+            &#039;balik&#039; =&gt; $this-&gt;balikKata(),
+        ];
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;Halo dunia 2024!&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;Halo dunia 2024!&#039;;
+}
+
+$mesin = new MesinKarakterLengkap($teks);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 4 - Tiga Kemampuan&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;4. Tiga Kemampuan Sekaligus&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Satu mesin langsung bisa menghitung vokal, statistik, dan membalik kata.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan teks&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Jalankan&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;
+                Vokal : &lt;b&gt;&lt;?= $hasil[&#039;vokal&#039;] ?&gt;&lt;/b&gt;&lt;br&gt;
+                Balik : &lt;b&gt;&lt;?= htmlspecialchars($hasil[&#039;balik&#039;]) ?&gt;&lt;/b&gt;
+            &lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>abstract public function hitungVokal();</code> &mdash; formulir dasar hanya menuliskan janjinya: setiap mesin wajib bisa menghitung vokal, statistik, dan membalik kata.</p>
+            <p><code>MesinKarakterLengkap extends MesinKarakter</code> &mdash; satu kelas turunan mengisi ketiga kebisaan itu sekaligus. Bandingkan dengan contoh 1&ndash;3 yang memakai satu kelas untuk satu kebisaan.</p>
+            <p><code>jalankan()</code> &mdash; memanggil ketiga kebisaan lalu mengembalikan hasilnya dalam satu array, jadi satu objek bisa mengerjakan semuanya.</p>
+            <p><code>$hasil['statistik']['huruf']</code> &mdash; mengambil isi array di dalam array, seperti membuka kotak besar lalu kotak kecil di dalamnya.</p>
+        </div>
+
+        <h3>Source code 5: Memanggil semua mesin</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/05_semua_mesin.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/05_semua_mesin.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    // Aturan mesin. Wajib diisi oleh kelas turunan.
+    abstract public function jalankan();
+}
+
+// Kelas turunan: menghitung huruf vokal
+class PenghitungVokal extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $vokal = [&#039;a&#039;, &#039;e&#039;, &#039;i&#039;, &#039;o&#039;, &#039;u&#039;, &#039;A&#039;, &#039;E&#039;, &#039;I&#039;, &#039;O&#039;, &#039;U&#039;];
+        $jumlah = 0;
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            if (in_array($this-&gt;teks[$i], $vokal)) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
+    }
+}
+
+// Kelas turunan: menghitung jenis karakter
+class StatistikKarakter extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $hasil = [&#039;huruf&#039; =&gt; 0, &#039;angka&#039; =&gt; 0, &#039;spasi&#039; =&gt; 0, &#039;lainnya&#039; =&gt; 0];
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            $huruf = $this-&gt;teks[$i];
+
+            if (ctype_alpha($huruf)) {
+                $hasil[&#039;huruf&#039;]++;
+            } elseif (ctype_digit($huruf)) {
+                $hasil[&#039;angka&#039;]++;
+            } elseif ($huruf === &#039; &#039;) {
+                $hasil[&#039;spasi&#039;]++;
+            } else {
+                $hasil[&#039;lainnya&#039;]++;
+            }
+        }
+
+        return $hasil;
+    }
+}
+
+// Kelas turunan: membalik urutan huruf
+class PembalikTeks extends MesinKarakter
+{
+    public function jalankan()
+    {
+        return strrev($this-&gt;teks);
+    }
+}
+
+// Kelas turunan: tiga kemampuan sekaligus
+class MesinKarakterLengkap extends MesinKarakter
+{
+    public function hitungVokal()
+    {
+        $mesin = new PenghitungVokal($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function statistikKarakter()
+    {
+        $mesin = new StatistikKarakter($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function balikKata()
+    {
+        $mesin = new PembalikTeks($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function jalankan()
+    {
+        return [
+            &#039;vokal&#039; =&gt; $this-&gt;hitungVokal(),
+            &#039;statistik&#039; =&gt; $this-&gt;statistikKarakter(),
+            &#039;balik&#039; =&gt; $this-&gt;balikKata(),
+        ];
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;Halo dunia 2024!&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;Halo dunia 2024!&#039;;
+}
+
+// Semua mesin disimpan dalam satu daftar
+$daftarMesin = [
+    &#039;vokal&#039; =&gt; new PenghitungVokal($teks),
+    &#039;statistik&#039; =&gt; new StatistikKarakter($teks),
+    &#039;balik&#039; =&gt; new PembalikTeks($teks),
+    &#039;lengkap&#039; =&gt; new MesinKarakterLengkap($teks),
+];
+
+// Panggil jalankan() dengan cara yang sama untuk semua mesin
+$hasil = [];
+foreach ($daftarMesin as $kunci =&gt; $mesin) {
+    $hasil[$kunci] = $mesin-&gt;jalankan();
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 5 - Semua Mesin&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;5. Memanggil Semua Mesin&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Satu halaman menjalankan keempat mesin dengan cara yang sama.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan teks&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Jalankan semua&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Teks: &quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; | Jumlah mesin: &lt;b&gt;&lt;?= count($daftarMesin) ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;h3&gt;1. PenghitungVokal&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Mesin&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Jumlah huruf vokal&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;vokal&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;2. StatistikKarakter&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;3. PembalikTeks&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Masukan&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td&gt;&lt;?= htmlspecialchars($teks) ?&gt;&lt;/td&gt;
+                    &lt;td class=&quot;hit&quot;&gt;&lt;?= htmlspecialchars($hasil[&#039;balik&#039;]) ?&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;4. MesinKarakterLengkap&lt;/h3&gt;
+            &lt;div class=&quot;result&quot;&gt;
+                Vokal : &lt;b&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;vokal&#039;] ?&gt;&lt;/b&gt;&lt;br&gt;
+                Balik : &lt;b&gt;&lt;?= htmlspecialchars($hasil[&#039;lengkap&#039;][&#039;balik&#039;]) ?&gt;&lt;/b&gt;
+            &lt;/div&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>$daftarMesin = [...]</code> &mdash; keempat mesin disimpan dalam satu array, walaupun kelasnya berbeda-beda.</p>
+            <p><code>foreach ($daftarMesin as $mesin)</code> &mdash; pemanggil tidak perlu tahu mesinnya apa. Semua diperlakukan sama karena sama-sama turunan <code>MesinKarakter</code>.</p>
+            <p><code>$mesin-&gt;jalankan()</code> &mdash; satu perintah yang sama, tetapi hasilnya berbeda tergantung mesin yang sedang dipegang. Inilah polimorfisme.</p>
+            <p><code>MesinKarakterLengkap</code> &mdash; memakai mesin lain di dalamnya, jadi logikanya tidak perlu ditulis dua kali.</p>
+        </div>
+
+        <h3>Source code 6: File kelas dan file view terpisah</h3>
+        <p>Contoh 5 menaruh semua kelas di halaman yang sama. Di contoh 6, definisi kelas dipindah ke <code>kelas/mesin_karakter.php</code>, lalu halaman view tinggal memanggilnya dengan <code>require_once</code>.</p>
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/kelas/mesin_karakter.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/kelas/mesin_karakter.php">&lt;?php
+// Kelas abstrak: kerangka mesin karakter
+abstract class MesinKarakter
+{
+    protected $teks;
+
+    public function __construct($teks)
+    {
+        $this-&gt;teks = $teks;
+    }
+
+    // Aturan mesin. Wajib diisi oleh kelas turunan.
+    abstract public function jalankan();
+}
+
+// Kelas turunan: menghitung huruf vokal
+class PenghitungVokal extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $vokal = [&#039;a&#039;, &#039;e&#039;, &#039;i&#039;, &#039;o&#039;, &#039;u&#039;, &#039;A&#039;, &#039;E&#039;, &#039;I&#039;, &#039;O&#039;, &#039;U&#039;];
+        $jumlah = 0;
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            if (in_array($this-&gt;teks[$i], $vokal)) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
+    }
+}
+
+// Kelas turunan: menghitung jenis karakter
+class StatistikKarakter extends MesinKarakter
+{
+    public function jalankan()
+    {
+        $hasil = [&#039;huruf&#039; =&gt; 0, &#039;angka&#039; =&gt; 0, &#039;spasi&#039; =&gt; 0, &#039;lainnya&#039; =&gt; 0];
+
+        for ($i = 0; $i &lt; strlen($this-&gt;teks); $i++) {
+            $huruf = $this-&gt;teks[$i];
+
+            if (ctype_alpha($huruf)) {
+                $hasil[&#039;huruf&#039;]++;
+            } elseif (ctype_digit($huruf)) {
+                $hasil[&#039;angka&#039;]++;
+            } elseif ($huruf === &#039; &#039;) {
+                $hasil[&#039;spasi&#039;]++;
+            } else {
+                $hasil[&#039;lainnya&#039;]++;
+            }
+        }
+
+        return $hasil;
+    }
+}
+
+// Kelas turunan: membalik urutan huruf
+class PembalikTeks extends MesinKarakter
+{
+    public function jalankan()
+    {
+        return strrev($this-&gt;teks);
+    }
+}
+
+// Kelas turunan: tiga kemampuan sekaligus
+class MesinKarakterLengkap extends MesinKarakter
+{
+    public function hitungVokal()
+    {
+        $mesin = new PenghitungVokal($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function statistikKarakter()
+    {
+        $mesin = new StatistikKarakter($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function balikKata()
+    {
+        $mesin = new PembalikTeks($this-&gt;teks);
+        return $mesin-&gt;jalankan();
+    }
+
+    public function jalankan()
+    {
+        return [
+            &#039;vokal&#039; =&gt; $this-&gt;hitungVokal(),
+            &#039;statistik&#039; =&gt; $this-&gt;statistikKarakter(),
+            &#039;balik&#039; =&gt; $this-&gt;balikKata(),
+        ];
+    }
+}
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p>File ini hanya berisi definisi kelas: satu kelas abstrak dan empat kelas turunan. Tidak ada HTML dan tidak ada <code>?&gt;</code> di akhir, jadi aman di-<code>require</code> dari file lain.</p>
+        </div>
+
+        <div class="kode">
+            <div class="bar"><span>mesin-karakter/06_semua_mesin_terpisah.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-karakter/06_semua_mesin_terpisah.php">&lt;?php
+// Definisi kelas diambil dari file lain
+require_once __DIR__ . &#039;/kelas/mesin_karakter.php&#039;;
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;Halo dunia 2024!&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;Halo dunia 2024!&#039;;
+}
+
+// Semua mesin disimpan dalam satu daftar
+$daftarMesin = [
+    &#039;vokal&#039; =&gt; new PenghitungVokal($teks),
+    &#039;statistik&#039; =&gt; new StatistikKarakter($teks),
+    &#039;balik&#039; =&gt; new PembalikTeks($teks),
+    &#039;lengkap&#039; =&gt; new MesinKarakterLengkap($teks),
+];
+
+// Panggil jalankan() dengan cara yang sama untuk semua mesin
+$hasil = [];
+foreach ($daftarMesin as $kunci =&gt; $mesin) {
+    $hasil[$kunci] = $mesin-&gt;jalankan();
+}
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Karakter 6 - File Terpisah&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-character&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Karakter&lt;/span&gt;
+                &lt;h1&gt;6. Mesin di File Terpisah&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Definisi kelas ada di folder kelas, halaman ini hanya memanggilnya.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan teks&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Jalankan semua&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Teks: &quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; | Jumlah mesin: &lt;b&gt;&lt;?= count($daftarMesin) ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;h3&gt;1. PenghitungVokal&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Mesin&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Jumlah huruf vokal&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;vokal&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;2. StatistikKarakter&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;statistik&#039;][&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;3. PembalikTeks&lt;/h3&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Masukan&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;
+                    &lt;td&gt;&lt;?= htmlspecialchars($teks) ?&gt;&lt;/td&gt;
+                    &lt;td class=&quot;hit&quot;&gt;&lt;?= htmlspecialchars($hasil[&#039;balik&#039;]) ?&gt;&lt;/td&gt;
+                &lt;/tr&gt;
+            &lt;/table&gt;
+
+            &lt;h3&gt;4. MesinKarakterLengkap&lt;/h3&gt;
+            &lt;div class=&quot;result&quot;&gt;
+                Vokal : &lt;b&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;vokal&#039;] ?&gt;&lt;/b&gt;&lt;br&gt;
+                Balik : &lt;b&gt;&lt;?= htmlspecialchars($hasil[&#039;lengkap&#039;][&#039;balik&#039;]) ?&gt;&lt;/b&gt;
+            &lt;/div&gt;
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Jenis&lt;/th&gt;&lt;th&gt;Jumlah&lt;/th&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Huruf&lt;/td&gt;&lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;huruf&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Angka&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;angka&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Spasi&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;spasi&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+                &lt;tr&gt;&lt;td&gt;Tanda lain&lt;/td&gt;&lt;td&gt;&lt;?= $hasil[&#039;lengkap&#039;][&#039;statistik&#039;][&#039;lainnya&#039;] ?&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>require_once __DIR__ . '/kelas/mesin_karakter.php'</code> &mdash; memuat semua kelas sebelum dipakai. <code>__DIR__</code> membuat path selalu dihitung dari folder file ini.</p>
+            <p><code>require_once</code> &mdash; kalau file yang sama tidak sengaja dipanggil dua kali, PHP tidak mendefinisikan kelasnya ulang.</p>
+            <p>Halaman ini hanya mengurus input dan tampilan. Logika mesin tetap di file kelas, jadi kalau mesin berubah, halaman view tidak perlu ikut diubah.</p>
+        </div>
+
+        <div class="tips">
+            <b>Intinya:</b> cara membaca hurufnya ditulis sekali di formulir dasar.
+            Semua contoh sama-sama membaca teks per huruf, tetapi hasilnya berbeda karena isi <code>jalankan()</code>-nya berbeda.
+        </div>
+    </section>
+
+    <section id="integer">
+        <h2><span>2</span>Mesin Integer</h2>
+
+        <p class="pengantar">
+            Waktu belanja di minimarket, kasir menjumlah harga satu per satu: 5.000, lalu 3.000,
+            lalu 12.000. Begitu juga mesin integer: barang yang lewat di konveyor adalah <b>satu angka</b>.
+        </p>
+
+        <div class="analogi">
+            <b class="judul">Analogi: kasir minimarket</b>
+            <p>
+                Kasir memegang satu barang, mencatat harganya, lalu mengambil barang berikutnya.
+                Di akhir, dia tahu total belanjaanmu.
+            </p>
+            <p>
+                Bedanya, mesin di sini tidak menghitung uang, tapi angka apa saja:
+                nilai ulangan, jumlah stok, atau suhu harian.
+            </p>
+        </div>
+
+        <p>Biasanya dipakai untuk:</p>
+        <ul>
+            <li>menjumlahkan sekumpulan angka dan mencari rata-ratanya,</li>
+            <li>mencari nilai terbesar atau terkecil,</li>
+            <li>memeriksa apakah sebuah angka termasuk bilangan prima.</li>
+        </ul>
+
+        <p>Cara kerjanya:</p>
+        <ol>
+            <li>Pisahkan teks angka di setiap koma.</li>
+            <li>Ubah tiap potongan menjadi angka sungguhan.</li>
+            <li>Proses satu angka, lalu pindah ke angka berikutnya.</li>
+        </ol>
+
+        <p>Tiga contoh di bawah memakai formulir dasar yang sama. Bedanya ada di <code>jalankan()</code>.</p>
+
+        <h3>Source code 1: Jumlah dan rata-rata</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-integer/01_jumlah_deret.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-integer/01_jumlah_deret.php">&lt;?php
+// Kelas abstrak: kerangka mesin integer
+abstract class MesinInteger
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        // &quot;10, 7, 12&quot; diubah menjadi [10, 7, 12]
+        $this-&gt;data = explode(&#039;,&#039;, $teks);
+    }
+
+    abstract public function jalankan();
+}
+
+// Kelas turunan: menjumlahkan angka dan mencari rata-rata
+class PenjumlahAngka extends MesinInteger
+{
+    public function jalankan()
+    {
+        $jumlah = 0;
+        $banyak = count($this-&gt;data);
+
+        for ($i = 0; $i &lt; $banyak; $i++) {
+            $jumlah = $jumlah + (int) $this-&gt;data[$i];
+        }
+
+        $rata = $banyak &gt; 0 ? $jumlah / $banyak : 0;
+
+        return [&#039;jumlah&#039; =&gt; $jumlah, &#039;banyak&#039; =&gt; $banyak, &#039;rata&#039; =&gt; $rata];
+    }
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;10, 7, 12, 5, 8&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;10, 7, 12, 5, 8&#039;;
+}
+
+$mesin = new PenjumlahAngka($deret);
+$hasil = $mesin-&gt;jalankan();
+$angka = $mesin-&gt;data();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Integer 1 - Jumlah dan Rata-rata&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-integer&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Integer&lt;/span&gt;
+                &lt;h1&gt;1. Jumlah dan Rata-rata&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Mesin membaca satu angka setiap langkah, lalu menjumlahkannya.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: 10, 7, 12&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Hitung&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Jumlah = &lt;b&gt;&lt;?= $hasil[&#039;jumlah&#039;] ?&gt;&lt;/b&gt;
+Banyak angka = &lt;?= $hasil[&#039;banyak&#039;] ?&gt;
+Rata-rata = &lt;?= number_format($hasil[&#039;rata&#039;], 2) ?&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Langkah&lt;/th&gt;&lt;th&gt;Angka&lt;/th&gt;&lt;th&gt;Jumlah sementara&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php $jalan = 0; ?&gt;
+                &lt;?php for ($i = 0; $i &lt; count($angka); $i++): ?&gt;
+                    &lt;?php $jalan = $jalan + (int) $angka[$i]; ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $i + 1 ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= (int) $angka[$i] ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $jalan ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>abstract class MesinInteger</code> &mdash; formulir dasar untuk semua mesin angka. Tugasnya menyiapkan daftar angka.</p>
+            <p><code>explode(',', $teks)</code> &mdash; memotong teks di setiap koma. <code>"10, 7, 12"</code> jadi tiga potong: 10, 7, dan 12.</p>
+            <p><code>(int) $this-&gt;data[$i]</code> &mdash; mengubah tulisan "10" menjadi angka 10, supaya bisa dihitung.</p>
+            <p><code>$jumlah = $jumlah + ...</code> &mdash; menabung angka ke dalam jumlah. Seperti kasir menekan tombol tambah terus-menerus.</p>
+            <p><code>$rata = $jumlah / $banyak</code> &mdash; rata-rata itu total dibagi jumlah angka.</p>
+        </div>
+
+        <h3>Source code 2: Nilai terbesar dan terkecil</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-integer/02_nilai_maks_min.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-integer/02_nilai_maks_min.php">&lt;?php
+// Kelas abstrak: kerangka mesin integer
+abstract class MesinInteger
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        $this-&gt;data = explode(&#039;,&#039;, $teks);
+    }
+
+    abstract public function jalankan();
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+// Kelas turunan: mencari nilai terbesar dan terkecil
+class PencariNilai extends MesinInteger
+{
+    public function jalankan()
+    {
+        $besar = (int) $this-&gt;data[0];
+        $kecil = (int) $this-&gt;data[0];
+
+        for ($i = 1; $i &lt; count($this-&gt;data); $i++) {
+            $angka = (int) $this-&gt;data[$i];
+
+            if ($angka &gt; $besar) {
+                $besar = $angka;
+            }
+
+            if ($angka &lt; $kecil) {
+                $kecil = $angka;
+            }
+        }
+
+        return [&#039;besar&#039; =&gt; $besar, &#039;kecil&#039; =&gt; $kecil];
+    }
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;4, 9, 2, 9, 7, 15&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;4, 9, 2, 9, 7, 15&#039;;
+}
+
+$mesin = new PencariNilai($deret);
+$hasil = $mesin-&gt;jalankan();
+$angka = $mesin-&gt;data();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Integer 2 - Nilai Terbesar dan Terkecil&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-integer&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Integer&lt;/span&gt;
+                &lt;h1&gt;2. Nilai Terbesar dan Terkecil&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Setiap angka dibandingkan dengan nilai terbesar dan terkecil yang sudah dicatat.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: 4, 9, 2, 7&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Cari&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Nilai terbesar = &lt;b&gt;&lt;?= $hasil[&#039;besar&#039;] ?&gt;&lt;/b&gt;
+Nilai terkecil = &lt;b&gt;&lt;?= $hasil[&#039;kecil&#039;] ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Angka&lt;/th&gt;&lt;th&gt;Terbesar sementara&lt;/th&gt;&lt;th&gt;Terkecil sementara&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php $besar = (int) $angka[0]; ?&gt;
+                &lt;?php $kecil = (int) $angka[0]; ?&gt;
+                &lt;?php for ($i = 0; $i &lt; count($angka); $i++): ?&gt;
+                    &lt;?php
+                    $nilai = (int) $angka[$i];
+                    if ($nilai &gt; $besar) {
+                        $besar = $nilai;
+                    }
+                    if ($nilai &lt; $kecil) {
+                        $kecil = $nilai;
+                    }
+                    ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $nilai ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $besar ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= $kecil ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>$besar = (int) $this-&gt;data[0]</code> &mdash; angka pertama dipakai sebagai patokan awal. Belum ada pembanding lain.</p>
+            <p><code>for ($i = 1; ...)</code> &mdash; mulai dari angka kedua, karena angka pertama sudah jadi patokan.</p>
+            <p><code>if ($angka &gt; $besar)</code> &mdash; kalau angka ini lebih besar, ganti patokannya. Yang kecil juga begitu.</p>
+            <p>Di akhir, <code>$besar</code> dan <code>$kecil</code> berisi juara masing-masing.</p>
+        </div>
+
+        <h3>Source code 3: Cek bilangan prima</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-integer/03_hitung_prima.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-integer/03_hitung_prima.php">&lt;?php
+// Kelas abstrak: kerangka mesin integer
+abstract class MesinInteger
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        $this-&gt;data = explode(&#039;,&#039;, $teks);
+    }
+
+    abstract public function jalankan();
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+// Kelas turunan: memeriksa bilangan prima
+class PemeriksaPrima extends MesinInteger
+{
+    public function jalankan()
+    {
+        $hasil = [];
+
+        for ($i = 0; $i &lt; count($this-&gt;data); $i++) {
+            $angka = (int) $this-&gt;data[$i];
+            $hasil[] = [&#039;angka&#039; =&gt; $angka, &#039;prima&#039; =&gt; $this-&gt;cekPrima($angka)];
+        }
+
+        return $hasil;
+    }
+
+    // Bilangan prima hanya bisa dibagi 1 dan dirinya sendiri
+    private function cekPrima($angka)
+    {
+        if ($angka &lt; 2) {
+            return false;
+        }
+
+        for ($pembagi = 2; $pembagi &lt; $angka; $pembagi++) {
+            if ($angka % $pembagi === 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;2, 3, 4, 7, 9, 11&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;2, 3, 4, 7, 9, 11&#039;;
+}
+
+$mesin = new PemeriksaPrima($deret);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Integer 3 - Cek Bilangan Prima&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-integer&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Integer&lt;/span&gt;
+                &lt;h1&gt;3. Cek Bilangan Prima&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Setiap angka dicoba dibagi mulai dari 2. Kalau habis dibagi, berarti bukan prima.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: 2, 3, 4, 7&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Periksa&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Angka&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($hasil); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= $hasil[$i][&#039;angka&#039;] ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[$i][&#039;prima&#039;] ? &#039;prima&#039; : &#039;bukan prima&#039; ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>$angka &lt; 2</code> &mdash; angka 0 dan 1 bukan prima, jadi langsung dijawab "bukan".</p>
+            <p><code>for ($pembagi = 2; $pembagi &lt; $angka; $pembagi++)</code> &mdash; mencoba membagi angka dengan 2, 3, 4, dan seterusnya.</p>
+            <p><code>$angka % $pembagi === 0</code> &mdash; tanda <code>%</code> artinya sisa bagi. Kalau sisanya 0, berarti habis dibagi.</p>
+            <p>Kalau ada satu saja yang habis dibagi, langsung <code>return false</code>. Kalau tidak ada, berarti prima.</p>
+        </div>
+
+        <div class="tips">
+            <b>Hati-hati:</b> angka di dalam teks masih berupa tulisan, bukan angka.
+            Tanpa <code>(int)</code>, PHP bisa menyambung teks, bukan menjumlahkan.
+            "10" dan "7" bisa jadi "107", bukan 17.
+        </div>
+    </section>
+
+    <section id="couple">
+        <h2><span>3</span>Mesin Couple</h2>
+
+        <p class="pengantar">
+            Di nota belanja, setiap baris berisi dua hal: nama barang dan harganya.
+            Kalau dipisah, "Indomie" tanpa harga atau "3.500" tanpa nama barang jadi tidak ada artinya.
+            Itulah couple: <b>dua nilai yang harus dibaca bersama</b>.
+        </p>
+
+        <div class="analogi">
+            <b class="judul">Analogi: nota belanja</b>
+            <p>
+                Coba lihat struk belanjaanmu. Barisnya selalu berpasangan:
+                <b>Indomie &mdash; 3.500</b>, <b>Teh botol &mdash; 5.000</b>.
+            </p>
+            <p>
+                Kamu tidak bisa memindahkan harganya ke barang lain, dan tidak bisa menghapus
+                nama barangnya lalu menyisakan angkanya. Dua-duanya satu paket.
+            </p>
+            <p>
+                Contoh lain: kursi bioskop (baris, nomor), atau lokasi di peta (x, y).
+            </p>
+        </div>
+
+        <p>Cara kerjanya:</p>
+        <ol>
+            <li>Pisahkan daftar di setiap titik koma. Hasilnya beberapa pasangan.</li>
+            <li>Setiap pasangan dipecah lagi di koma, jadi dapat dua nilai.</li>
+            <li>Kedua nilai itu diproses bersama-sama, tidak dipisah.</li>
+        </ol>
+
+        <p>Tiga contoh di bawah memakai formulir dasar yang sama. Semuanya membaca sepasang nilai sekaligus.</p>
+
+        <h3>Source code 1: Jarak titik</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-couple/01_jarak_titik.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-couple/01_jarak_titik.php">&lt;?php
+// Kelas abstrak: kerangka mesin couple
+abstract class MesinCouple
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        // &quot;3,4 ; -5,2&quot; diubah menjadi [[3,4], [-5,2]]
+        $this-&gt;data = [];
+
+        $daftar = explode(&#039;;&#039;, $teks);
+        for ($i = 0; $i &lt; count($daftar); $i++) {
+            $bagian = explode(&#039;,&#039;, $daftar[$i]);
+
+            if (count($bagian) === 2) {
+                $this-&gt;data[] = [(float) $bagian[0], (float) $bagian[1]];
+            }
+        }
+    }
+
+    abstract public function jalankan();
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+// Kelas turunan: menghitung jarak titik dari pusat (0,0)
+class JarakTitik extends MesinCouple
+{
+    public function jalankan()
+    {
+        $hasil = [];
+
+        for ($i = 0; $i &lt; count($this-&gt;data); $i++) {
+            $x = $this-&gt;data[$i][0];
+            $y = $this-&gt;data[$i][1];
+
+            $jarak = sqrt($x * $x + $y * $y);
+            $hasil[] = [&#039;x&#039; =&gt; $x, &#039;y&#039; =&gt; $y, &#039;jarak&#039; =&gt; $jarak];
+        }
+
+        return $hasil;
+    }
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;3,4; -5,2; 0,5&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;3,4; -5,2; 0,5&#039;;
+}
+
+$mesin = new JarakTitik($deret);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Couple 1 - Jarak Titik&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-couple&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Couple&lt;/span&gt;
+                &lt;h1&gt;1. Jarak Titik dari Pusat&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Satu sel berisi dua angka, yaitu x dan y. Keduanya dibaca sekaligus.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: 3,4; -5,2&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Hitung&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Titik (x, y)&lt;/th&gt;&lt;th&gt;Jarak dari pusat&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($hasil); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;(&lt;?= $hasil[$i][&#039;x&#039;] ?&gt;, &lt;?= $hasil[$i][&#039;y&#039;] ?&gt;)&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= number_format($hasil[$i][&#039;jarak&#039;], 2) ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>abstract class MesinCouple</code> &mdash; formulir dasar. Tugasnya menyiapkan daftar pasangan.</p>
+            <p><code>explode(';', $teks)</code> &mdash; memotong daftar. <code>"3,4; -5,2"</code> jadi dua titik.</p>
+            <p><code>explode(',', $daftar[$i])</code> &mdash; memecah satu titik menjadi dua angka: x dan y.</p>
+            <p><code>$this-&gt;data[$i][0]</code> &mdash; mengambil nilai pertama (x). <code>[1]</code> &mdash; nilai kedua (y).</p>
+            <p><code>sqrt($x * $x + $y * $y)</code> &mdash; rumus jarak titik ke pusat (0,0). <code>sqrt</code> artinya akar.</p>
+        </div>
+
+        <h3>Source code 2: Jumlah bilangan kompleks</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-couple/02_penjumlahan_kompleks.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-couple/02_penjumlahan_kompleks.php">&lt;?php
+// Kelas abstrak: kerangka mesin couple
+abstract class MesinCouple
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        $this-&gt;data = [];
+
+        $daftar = explode(&#039;;&#039;, $teks);
+        for ($i = 0; $i &lt; count($daftar); $i++) {
+            $bagian = explode(&#039;,&#039;, $daftar[$i]);
+
+            if (count($bagian) === 2) {
+                $this-&gt;data[] = [(float) $bagian[0], (float) $bagian[1]];
+            }
+        }
+    }
+
+    abstract public function jalankan();
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+// Kelas turunan: menjumlahkan bilangan kompleks (a + bi)
+class JumlahKompleks extends MesinCouple
+{
+    public function jalankan()
+    {
+        $real = 0;
+        $imajiner = 0;
+
+        for ($i = 0; $i &lt; count($this-&gt;data); $i++) {
+            $real = $real + $this-&gt;data[$i][0];
+            $imajiner = $imajiner + $this-&gt;data[$i][1];
+        }
+
+        return [&#039;real&#039; =&gt; $real, &#039;imajiner&#039; =&gt; $imajiner];
+    }
+}
+
+// Merapikan tampilan, misal &quot;3 + 2i&quot;
+function tampil($real, $imajiner)
+{
+    if ($imajiner &lt; 0) {
+        return $real . &#039; - &#039; . abs($imajiner) . &#039;i&#039;;
+    }
+
+    return $real . &#039; + &#039; . $imajiner . &#039;i&#039;;
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;3,2; 1,-4; 4,1&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;3,2; 1,-4; 4,1&#039;;
+}
+
+$mesin = new JumlahKompleks($deret);
+$hasil = $mesin-&gt;jalankan();
+$data = $mesin-&gt;data();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Couple 2 - Jumlah Bilangan Kompleks&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-couple&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Couple&lt;/span&gt;
+                &lt;h1&gt;2. Jumlah Bilangan Kompleks&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Setiap pasangan (real, imajiner) dijumlahkan dengan pasangan lainnya.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: 3,2; 1,-4&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Jumlahkan&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Hasil = &lt;b&gt;&lt;?= tampil($hasil[&#039;real&#039;], $hasil[&#039;imajiner&#039;]) ?&gt;&lt;/b&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Bilangan&lt;/th&gt;&lt;th&gt;Real&lt;/th&gt;&lt;th&gt;Imajiner&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($data); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= tampil($data[$i][0], $data[$i][1]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= $data[$i][0] ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $data[$i][1] ?&gt;i&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>$this-&gt;data[$i][0]</code> &mdash; bagian real. <code>[1]</code> &mdash; bagian imajiner.</p>
+            <p><code>$real = $real + ...</code> &mdash; real dijumlahkan dengan real saja, tidak dicampur imajiner.</p>
+            <p><code>$imajiner = $imajiner + ...</code> &mdash; imajiner juga dijumlahkan dengan sesamanya.</p>
+            <p><code>function tampil()</code> &mdash; hanya merapikan tulisan hasil, misalnya "3 + 2i". Bukan bagian mesinnya.</p>
+        </div>
+
+        <h3>Source code 3: Rata-rata nilai</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-couple/03_rata_rata_nilai.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-couple/03_rata_rata_nilai.php">&lt;?php
+// Kelas abstrak: kerangka mesin couple
+abstract class MesinCouple
+{
+    protected $data;
+
+    public function __construct($teks)
+    {
+        $this-&gt;data = [];
+
+        $daftar = explode(&#039;;&#039;, $teks);
+        for ($i = 0; $i &lt; count($daftar); $i++) {
+            $bagian = explode(&#039;,&#039;, $daftar[$i]);
+
+            if (count($bagian) === 2) {
+                $this-&gt;data[] = [trim($bagian[0]), (int) $bagian[1]];
+            }
+        }
+    }
+
+    abstract public function jalankan();
+
+    public function data()
+    {
+        return $this-&gt;data;
+    }
+}
+
+// Kelas turunan: menghitung rata-rata nilai tiap mahasiswa
+class RataNilai extends MesinCouple
+{
+    public function jalankan()
+    {
+        $total = [];
+        $banyak = [];
+
+        for ($i = 0; $i &lt; count($this-&gt;data); $i++) {
+            $nama = $this-&gt;data[$i][0];
+            $nilai = $this-&gt;data[$i][1];
+
+            if (!isset($total[$nama])) {
+                $total[$nama] = 0;
+                $banyak[$nama] = 0;
+            }
+
+            $total[$nama] = $total[$nama] + $nilai;
+            $banyak[$nama]++;
+        }
+
+        $hasil = [];
+        foreach ($total as $nama =&gt; $jumlah) {
+            $hasil[$nama] = $jumlah / $banyak[$nama];
+        }
+
+        return $hasil;
+    }
+}
+
+$deret = trim($_POST[&#039;deret&#039;] ?? &#039;Ani,80; Budi,75; Ani,90; Budi,85&#039;);
+if ($deret === &#039;&#039;) {
+    $deret = &#039;Ani,80; Budi,75; Ani,90; Budi,85&#039;;
+}
+
+$mesin = new RataNilai($deret);
+$hasil = $mesin-&gt;jalankan();
+$data = $mesin-&gt;data();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Couple 3 - Rata-rata Nilai&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-couple&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Couple&lt;/span&gt;
+                &lt;h1&gt;3. Rata-rata Nilai Mahasiswa&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Pasangannya bukan dua angka, tapi nama dan nilai.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;deret&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($deret) ?&gt;&quot; placeholder=&quot;Contoh: Ani,80; Budi,75&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Hitung&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Nama&lt;/th&gt;&lt;th&gt;Rata-rata&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php foreach ($hasil as $nama =&gt; $rata): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($nama) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= number_format($rata, 2) ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endforeach; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p>Di sini pasangannya bukan dua angka, tetapi <b>nama dan nilai</b>.</p>
+            <p><code>$nama = $this-&gt;data[$i][0]</code> &mdash; nama dipakai sebagai penanda kelompok.</p>
+            <p><code>if (!isset($total[$nama]))</code> &mdash; kalau nama ini belum pernah muncul, siapkan tempatnya dulu.</p>
+            <p><code>$total[$nama] = $total[$nama] + $nilai</code> &mdash; menabung nilai ke nama yang sesuai.</p>
+            <p><code>foreach ($total as $nama =&gt; $jumlah)</code> &mdash; setelah semua dibaca, baru dihitung rata-ratanya.</p>
+        </div>
+
+        <div class="tips">
+            <b>Kenapa bukan dua mesin angka biasa?</b> Karena 3 dan 4 yang terpisah tidak berarti apa-apa.
+            Begitu digabung jadi (3, 4), barulah itu sebuah titik. Begitu juga "Ani" dan 80.
+        </div>
+    </section>
+
+    <section id="kata">
+        <h2><span>4</span>Mesin Kata</h2>
+
+        <p class="pengantar">
+            Saat membaca pesan chat, kamu tidak membaca per huruf. Kamu membaca <b>per kata</b>.
+            Mesin kata juga begitu: barang yang lewat di konveyor adalah satu kata.
+        </p>
+
+        <div class="analogi">
+            <b class="judul">Analogi: daftar belanja</b>
+            <p>
+                Kamu menulis daftar belanja: "beras, telur, sabun". Lalu kamu menandai yang penting
+                dengan bintang: "*beras, telur, *sabun".
+            </p>
+            <p>
+                Ada dua cara membaca daftar itu. <b>Dengan mark</b>: kata berbintang dianggap penting,
+                sisanya biasa. <b>Tanpa mark</b>: semua kata dianggap sama rata.
+            </p>
+        </div>
+
+        <p>Cara kerjanya:</p>
+        <ol>
+            <li>Pisahkan teks di setiap spasi. Hasilnya daftar kata.</li>
+            <li>Ambil kata pertama, cek, lalu kata berikutnya.</li>
+            <li>Pada tiap kata, jalankan aturannya.</li>
+        </ol>
+
+        <p>Tiga contoh di bawah memakai formulir dasar yang sama. Dua di antaranya menunjukkan beda dengan mark dan tanpa mark.</p>
+
+        <h3>Source code 1: Kata dengan mark</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-kata/01_kata_dengan_mark.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-kata/01_kata_dengan_mark.php">&lt;?php
+// Kelas abstrak: kerangka mesin kata
+abstract class MesinKata
+{
+    protected $kata;
+
+    public function __construct($teks)
+    {
+        // &quot;belajar mesin&quot; diubah menjadi [&quot;belajar&quot;, &quot;mesin&quot;]
+        $this-&gt;kata = explode(&#039; &#039;, trim($teks));
+    }
+
+    abstract public function jalankan();
+
+    public function kata()
+    {
+        return $this-&gt;kata;
+    }
+}
+
+// Kelas turunan: memisahkan kata yang punya mark dan yang tidak
+class HitungKataMark extends MesinKata
+{
+    protected $mark;
+
+    public function __construct($teks, $mark)
+    {
+        parent::__construct($teks);
+        $this-&gt;mark = $mark;
+    }
+
+    public function jalankan()
+    {
+        $dengan = [];
+        $tanpa = [];
+
+        for ($i = 0; $i &lt; count($this-&gt;kata); $i++) {
+            $kata = $this-&gt;kata[$i];
+
+            // substr($kata, 0, 1) artinya huruf pertama
+            if (substr($kata, 0, 1) === $this-&gt;mark) {
+                $dengan[] = $kata;
+            } else {
+                $tanpa[] = $kata;
+            }
+        }
+
+        return [&#039;dengan&#039; =&gt; $dengan, &#039;tanpa&#039; =&gt; $tanpa];
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;*penting belajar mesin *kata&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;*penting belajar mesin *kata&#039;;
+}
+
+$mark = $_POST[&#039;mark&#039;] ?? &#039;*&#039;;
+if ($mark === &#039;&#039;) {
+    $mark = &#039;*&#039;;
+}
+
+$mesin = new HitungKataMark($teks, $mark);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Kata 1 - Kata dengan Mark&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-word&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Kata&lt;/span&gt;
+                &lt;h1&gt;1. Kata dengan Mark&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Kata yang diawali tanda mark dianggap kata penting.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Contoh: *penting belajar&quot;&gt;
+                &lt;input name=&quot;mark&quot; type=&quot;text&quot; maxlength=&quot;1&quot; value=&quot;&lt;?= htmlspecialchars($mark) ?&gt;&quot; style=&quot;flex:0 0 70px&quot; placeholder=&quot;mark&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Pisahkan&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Kata dengan mark (&lt;?= htmlspecialchars($mark) ?&gt;) :
+&lt;b&gt;&lt;?= implode(&#039;, &#039;, $hasil[&#039;dengan&#039;]) ?: &#039;-&#039; ?&gt;&lt;/b&gt;
+
+Kata tanpa mark :
+&lt;?= implode(&#039;, &#039;, $hasil[&#039;tanpa&#039;]) ?: &#039;-&#039; ?&gt;&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Kata&lt;/th&gt;&lt;th&gt;Punya mark?&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($mesin-&gt;kata()); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($mesin-&gt;kata()[$i]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= substr($mesin-&gt;kata()[$i], 0, 1) === $mark ? &#039;ya&#039; : &#039;tidak&#039; ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>abstract class MesinKata</code> &mdash; formulir dasar. Tugasnya memecah teks menjadi daftar kata.</p>
+            <p><code>explode(' ', trim($teks))</code> &mdash; memotong di setiap spasi. <code>"belajar mesin"</code> jadi dua kata.</p>
+            <p><code>substr($kata, 0, 1)</code> &mdash; mengambil huruf pertama dari sebuah kata. "penting" jadi "p".</p>
+            <p><code>if (substr(...) === $this-&gt;mark)</code> &mdash; mengecek apakah kata ini diawali tanda bintang.</p>
+            <p>Kata yang punya mark masuk keranjang <code>$dengan</code>, sisanya masuk <code>$tanpa</code>.</p>
+        </div>
+
+        <h3>Source code 2: Kata terpanjang (tanpa mark)</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-kata/02_kata_tanpa_mark.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-kata/02_kata_tanpa_mark.php">&lt;?php
+// Kelas abstrak: kerangka mesin kata
+abstract class MesinKata
+{
+    protected $kata;
+
+    public function __construct($teks)
+    {
+        $this-&gt;kata = explode(&#039; &#039;, trim($teks));
+    }
+
+    abstract public function jalankan();
+
+    public function kata()
+    {
+        return $this-&gt;kata;
+    }
+}
+
+// Kelas turunan: mencari kata terpanjang
+class KataTerpanjang extends MesinKata
+{
+    public function jalankan()
+    {
+        $panjang = 0;
+        $terpanjang = &#039;&#039;;
+
+        for ($i = 0; $i &lt; count($this-&gt;kata); $i++) {
+            $kata = $this-&gt;kata[$i];
+
+            if (strlen($kata) &gt; $panjang) {
+                $panjang = strlen($kata);
+                $terpanjang = $kata;
+            }
+        }
+
+        return [&#039;kata&#039; =&gt; $terpanjang, &#039;panjang&#039; =&gt; $panjang];
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;mesin kata abstrak pemrograman dasar&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;mesin kata abstrak pemrograman dasar&#039;;
+}
+
+$mesin = new KataTerpanjang($teks);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Kata 2 - Kata Terpanjang&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-word&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Kata&lt;/span&gt;
+                &lt;h1&gt;2. Kata Terpanjang&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Tanpa mark, semua kata dianggap sama. Mesin hanya mencari yang paling panjang.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Masukkan beberapa kata&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Cari&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;div class=&quot;result&quot;&gt;Kata terpanjang = &lt;b&gt;&lt;?= htmlspecialchars($hasil[&#039;kata&#039;]) ?&gt;&lt;/b&gt;
+Panjang = &lt;?= $hasil[&#039;panjang&#039;] ?&gt; huruf&lt;/div&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Kata&lt;/th&gt;&lt;th&gt;Panjang&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($mesin-&gt;kata()); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($mesin-&gt;kata()[$i]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;&lt;?= $mesin-&gt;kata()[$i] === $hasil[&#039;kata&#039;] ? &#039;hit&#039; : &#039;&#039; ?&gt;&quot;&gt;&lt;?= strlen($mesin-&gt;kata()[$i]) ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p>Di contoh ini tidak ada penanda apa pun. Semua kata dianggap sama.</p>
+            <p><code>$panjang = 0</code> &mdash; patokan awal. Belum ada kata yang dipegang.</p>
+            <p><code>if (strlen($kata) &gt; $panjang)</code> &mdash; kalau kata ini lebih panjang dari patokan, ganti patokannya.</p>
+            <p><code>strlen($kata)</code> &mdash; menghitung jumlah huruf dalam kata.</p>
+        </div>
+
+        <h3>Source code 3: Cek palindrom</h3>
+        <div class="kode">
+            <div class="bar"><span>mesin-kata/03_palindrom.php</span><span>read-only</span></div>
+            <pre data-kode="mesin-kata/03_palindrom.php">&lt;?php
+// Kelas abstrak: kerangka mesin kata
+abstract class MesinKata
+{
+    protected $kata;
+
+    public function __construct($teks)
+    {
+        $this-&gt;kata = explode(&#039; &#039;, trim($teks));
+    }
+
+    abstract public function jalankan();
+
+    public function kata()
+    {
+        return $this-&gt;kata;
+    }
+}
+
+// Kelas turunan: memeriksa kata palindrom
+class CekPalindrom extends MesinKata
+{
+    public function jalankan()
+    {
+        $hasil = [];
+
+        for ($i = 0; $i &lt; count($this-&gt;kata); $i++) {
+            $kata = strtolower($this-&gt;kata[$i]);
+
+            // strrev() membalik urutan huruf
+            $balik = strrev($kata);
+
+            $hasil[] = [
+                &#039;kata&#039; =&gt; $kata,
+                &#039;balik&#039; =&gt; $balik,
+                &#039;palindrom&#039; =&gt; $kata === $balik,
+            ];
+        }
+
+        return $hasil;
+    }
+}
+
+$teks = trim($_POST[&#039;teks&#039;] ?? &#039;kasur kodok katak ini&#039;);
+if ($teks === &#039;&#039;) {
+    $teks = &#039;kasur kodok katak ini&#039;;
+}
+
+$mesin = new CekPalindrom($teks);
+$hasil = $mesin-&gt;jalankan();
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mesin Kata 3 - Cek Palindrom&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;t-word&quot;&gt;
+    &lt;div class=&quot;wrap&quot;&gt;
+        &lt;div class=&quot;top&quot;&gt;
+            &lt;div&gt;
+                &lt;span class=&quot;tag&quot;&gt;Mesin Kata&lt;/span&gt;
+                &lt;h1&gt;3. Cek Palindrom&lt;/h1&gt;
+                &lt;p class=&quot;sub&quot;&gt;Palindrom adalah kata yang sama kalau dibaca dari depan atau belakang.&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;a href=&quot;../modul.html&quot;&gt;Kembali ke modul&lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;card&quot;&gt;
+            &lt;form method=&quot;POST&quot;&gt;
+                &lt;input name=&quot;teks&quot; type=&quot;text&quot; value=&quot;&lt;?= htmlspecialchars($teks) ?&gt;&quot; placeholder=&quot;Contoh: kodok katak&quot;&gt;
+                &lt;button type=&quot;submit&quot;&gt;Periksa&lt;/button&gt;
+            &lt;/form&gt;
+
+            &lt;table&gt;
+                &lt;tr&gt;&lt;th&gt;Kata&lt;/th&gt;&lt;th&gt;Dibalik&lt;/th&gt;&lt;th&gt;Hasil&lt;/th&gt;&lt;/tr&gt;
+                &lt;?php for ($i = 0; $i &lt; count($hasil); $i++): ?&gt;
+                    &lt;tr&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($hasil[$i][&#039;kata&#039;]) ?&gt;&lt;/td&gt;
+                        &lt;td&gt;&lt;?= htmlspecialchars($hasil[$i][&#039;balik&#039;]) ?&gt;&lt;/td&gt;
+                        &lt;td class=&quot;hit&quot;&gt;&lt;?= $hasil[$i][&#039;palindrom&#039;] ? &#039;palindrom&#039; : &#039;bukan&#039; ?&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;?php endfor; ?&gt;
+            &lt;/table&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+        </div>
+
+        <div class="penjelasan">
+            <b>Penjelasan</b>
+            <p><code>strtolower($this-&gt;kata[$i])</code> &mdash; mengubah ke huruf kecil dulu, supaya "Kodok" dan "kodok" dianggap sama.</p>
+            <p><code>strrev($kata)</code> &mdash; membalik urutannya. "kodok" tetap "kodok", "kasur" jadi "rusak".</p>
+            <p><code>$kata === $balik</code> &mdash; kalau asli dan balikannya sama, berarti palindrom.</p>
+        </div>
+
+        <div class="tips">
+            <b>Bedanya dengan tanpa mark:</b> di contoh kedua tidak ada penanda apa pun.
+            Semua kata dianggap sama, lalu dipilih yang paling panjang.
+        </div>
+    </section>
+
+    <section id="banding">
+        <h2><span>5</span>Perbandingan</h2>
+        <p class="pengantar">
+            Keempat mesin pakai formulir dasar yang sama. Yang berbeda cuma isi konveyornya.
+        </p>
+
+        <table class="banding">
+            <tr>
+                <th>Mesin</th>
+                <th>Isi satu sel</th>
+                <th>Contoh sehari-hari</th>
+                <th>Dipakai untuk</th>
+            </tr>
+            <tr>
+                <td><b>Karakter</b></td>
+                <td>satu huruf</td>
+                <td>mengeja nama</td>
+                <td>hitung vokal, statistik, balik teks</td>
+            </tr>
+            <tr>
+                <td><b>Integer</b></td>
+                <td>satu angka</td>
+                <td>kasir menjumlah harga</td>
+                <td>jumlah, rata-rata, maks/min, prima</td>
+            </tr>
+            <tr>
+                <td><b>Couple</b></td>
+                <td>dua nilai</td>
+                <td>nota barang + harga</td>
+                <td>jarak titik, bilangan kompleks, rata-rata nilai</td>
+            </tr>
+            <tr>
+                <td><b>Kata</b></td>
+                <td>satu kata</td>
+                <td>membaca pesan chat</td>
+                <td>kata bermark, kata terpanjang, palindrom</td>
+            </tr>
+        </table>
+
+        <div class="tips">
+            <b>Kalau bingung memilih:</b> lihat datanya.
+            Dibaca per huruf &rarr; karakter. Per angka &rarr; integer.
+            Selalu berpasangan &rarr; couple. Per kata &rarr; kata.
+        </div>
+    </section>
+
+    <footer>
+        Modul Mesin Abstrak &middot; Algoritma dan Pemrograman Dasar
+    </footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    var kotak = document.querySelectorAll('[data-kode]');
+    var toast = document.getElementById('toast');
+    var timer;
+
+    function pesan(teks) {
+        if (!toast) { return; }
+        toast.textContent = teks;
+        toast.className = 'show';
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.className = ''; }, 2000);
+    }
+
+    /* ---------- 1. Source code sudah ada di HTML, tinggal tampilkan ---------- */
+
+    for (var i = 0; i < kotak.length; i++) {
+        (function (pre) {
+            var isi = pre.textContent;
+
+            // Simpan di closure, lalu kosongkan atribut supaya tidak mudah diambil dari DOM
+            pre.setAttribute('data-kode', 'read-only');
+            pre.textContent = isi;
+
+            pre.addEventListener('copy', function (e) {
+                e.preventDefault();
+                pesan('Source code tidak bisa dicopy.');
+            });
+
+            pre.addEventListener('cut', function (e) {
+                e.preventDefault();
+                pesan('Source code tidak bisa dipotong.');
+            });
+
+            pre.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                pesan('Klik kanan dinonaktifkan.');
+            });
+
+            pre.addEventListener('selectstart', function (e) {
+                e.preventDefault();
+            });
+
+            pre.addEventListener('dragstart', function (e) {
+                e.preventDefault();
+            });
+
+            pre.addEventListener('keydown', function (e) {
+                var tombol = e.key.toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 's', 'u', 'p'].indexOf(tombol) !== -1) {
+                    e.preventDefault();
+                    pesan('Source code tidak bisa dicopy.');
+                }
+            });
+        })(kotak[i]);
+    }
+
+    /* ---------- 2. Blokir copy di seluruh halaman ---------- */
+
+    document.addEventListener('copy', function (e) {
+        e.preventDefault();
+        pesan('Copy dinonaktifkan di halaman ini.');
+    }, true);
+
+    document.addEventListener('cut', function (e) {
+        e.preventDefault();
+    }, true);
+
+    document.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+    }, true);
+
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        pesan('Klik kanan dinonaktifkan.');
+    }, true);
+
+    /* ---------- 3. Blokir jalan pintas inspect ---------- */
+
+    document.addEventListener('keydown', function (e) {
+        var tombol = (e.key || '').toLowerCase();
+        var ctrl = e.ctrlKey || e.metaKey;
+
+        // F12
+        if (tombol === 'f12') {
+            e.preventDefault();
+            pesan('Inspect dinonaktifkan.');
+            return;
+        }
+
+        // Ctrl+Shift+I / J / C / K, Ctrl+U (view source), Ctrl+S, Ctrl+P
+        if (ctrl && (tombol === 'u' || tombol === 's' || tombol === 'p')) {
+            e.preventDefault();
+            pesan('Jalan pintas ini dinonaktifkan.');
+            return;
+        }
+
+        if (ctrl && e.shiftKey && ['i', 'j', 'c', 'k'].indexOf(tombol) !== -1) {
+            e.preventDefault();
+            pesan('Inspect dinonaktifkan.');
+        }
+    }, true);
+
+    /* ---------- 4. Deteksi devtools terbuka ---------- */
+
+    var toleransi = 180;
+    var devtoolsTerbuka = false;
+
+    function cekDevtools() {
+        var lebar = window.outerWidth - window.innerWidth;
+        var tinggi = window.outerHeight - window.innerHeight;
+        var terbuka = lebar > toleransi || tinggi > toleransi;
+
+        if (terbuka && !devtoolsTerbuka) {
+            devtoolsTerbuka = true;
+            pesan('Tutup developer tools untuk melihat modul ini.');
+            document.body.style.visibility = 'hidden';
+
+            window.setTimeout(function () {
+                if (window.outerWidth - window.innerWidth > toleransi ||
+                    window.outerHeight - window.innerHeight > toleransi) {
+                    document.documentElement.innerHTML =
+                        '<div style="padding:40px;font-family:Arial;font-size:16px;color:#1f2937">' +
+                        'Developer tools terdeteksi. Silakan tutup lalu muat ulang halaman.</div>';
+                } else {
+                    devtoolsTerbuka = false;
+                    document.body.style.visibility = 'visible';
+                }
+            }, 1200);
+        } else if (!terbuka && devtoolsTerbuka) {
+            devtoolsTerbuka = false;
+            document.body.style.visibility = 'visible';
+        }
+    }
+
+    window.setInterval(cekDevtools, 800);
+
+    /* ---------- 5. Cegah simpan halaman ---------- */
+
+    window.addEventListener('beforeprint', function (e) {
+        pesan('Mencetak halaman dinonaktifkan.');
+    });
+
+    window.addEventListener('beforeunload', function () {
+        // pembersihan kecil, tidak menampilkan dialog
+    });
+})();
+</script>
+</body>
+</html>

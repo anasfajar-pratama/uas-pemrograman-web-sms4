@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar PHP dari Nol — Pertemuan 1 & 2</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --paper: #fffdf9;
+      --surface: #ffffff;
+      --surface-2: #f6f8fc;
+      --line: #e4e8f0;
+      --brand: #5b4bdb;
+      --brand-dark: #4032ae;
+      --brand-soft: #eeebff;
+      --cyan: #0e9f9a;
+      --cyan-soft: #e6faf8;
+      --amber: #c87800;
+      --amber-soft: #fff4dc;
+      --rose: #c64f6d;
+      --rose-soft: #fff0f4;
+      --shadow: 0 18px 50px rgba(34, 40, 70, 0.09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+    body.dark {
+      --ink: #edf0ff;
+      --muted: #b1b9cf;
+      --paper: #111522;
+      --surface: #191f31;
+      --surface-2: #20273b;
+      --line: #333b53;
+      --brand-soft: #292458;
+      --cyan-soft: #143d3d;
+      --amber-soft: #443515;
+      --rose-soft: #482331;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+    body.dark .code,
+    body.dark pre { background: #10131e; }
+    body.dark .hero { background: linear-gradient(135deg, #1f2450 0%, #142e3b 100%); }
+    body.dark .hero::after { opacity: .25; }
+
+    a { color: var(--brand); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      width: 286px;
+      height: 100vh;
+      padding: 28px 19px;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      flex: 0 0 286px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 28px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(135deg, var(--brand), #8a7cff);
+      box-shadow: 0 7px 16px rgba(91, 75, 219, .25);
+    }
+    .side-label {
+      margin: 22px 11px 8px;
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .toc a {
+      display: block;
+      margin: 2px 0;
+      padding: 8px 11px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: .86rem;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+    .toc a:hover, .toc a.active {
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-weight: 700;
+    }
+    .side-progress { margin: 26px 11px 0; }
+    .side-progress strong { display: block; font-size: .83rem; }
+    .progress-track {
+      height: 7px;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--line);
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--brand), #8a7cff);
+      transition: width .3s ease;
+    }
+    .main {
+      width: min(100%, 1000px);
+      margin: 0 auto;
+      padding: 32px 44px 80px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+    .icon-btn, .outline-btn, .primary-btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      color: var(--ink);
+      background: var(--surface);
+      font-weight: 700;
+      transition: .2s ease;
+    }
+    .icon-btn:hover, .outline-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .primary-btn {
+      border-color: var(--brand);
+      color: white;
+      background: var(--brand);
+    }
+    .primary-btn:hover { background: var(--brand-dark); }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(28px, 5vw, 55px);
+      border-radius: 28px;
+      color: white;
+      background: linear-gradient(135deg, #4d3cc8 0%, #117f86 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      right: -70px;
+      bottom: -100px;
+      width: 330px;
+      height: 330px;
+      border: 42px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      content: "";
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+      color: #d9d5ff;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, h4 { line-height: 1.22; letter-spacing: -.035em; }
+    h1 { max-width: 690px; margin: 0 0 18px; font-size: clamp(2rem, 5vw, 4.3rem); }
+    h2 { margin: 0 0 16px; font-size: clamp(1.55rem, 3vw, 2.25rem); }
+    h3 { margin: 0 0 10px; font-size: 1.3rem; }
+    h4 { margin: 0 0 7px; font-size: 1rem; }
+    .hero p { max-width: 650px; margin: 0; color: #ecebff; font-size: 1.08rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .hero .outline-btn { border-color: rgba(255,255,255,.35); color: white; background: rgba(255,255,255,.1); }
+    .hero .outline-btn:hover { background: rgba(255,255,255,.2); }
+    .section { scroll-margin-top: 24px; margin-top: 65px; }
+    .section-head { margin-bottom: 23px; }
+    .kicker {
+      margin-bottom: 9px;
+      color: var(--brand);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .lead { max-width: 750px; color: var(--muted); font-size: 1.07rem; }
+    .card {
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 26px rgba(30, 38, 70, .04);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .info-card { min-height: 160px; }
+    .info-card .number {
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-weight: 900;
+    }
+    .muted { color: var(--muted); }
+    .callout {
+      display: flex;
+      gap: 13px;
+      margin: 20px 0;
+      padding: 17px 19px;
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      background: var(--brand-soft);
+    }
+    .callout.tip { border-color: var(--cyan); background: var(--cyan-soft); }
+    .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .callout > span { font-size: 1.35rem; line-height: 1.2; }
+    .concept-map {
+      display: grid;
+      grid-template-columns: 1fr 54px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-top: 23px;
+    }
+    .map-node {
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .map-node.server { border-color: #a6e4df; background: var(--cyan-soft); }
+    .map-node.browser { border-color: #c9c2ff; background: var(--brand-soft); }
+    .map-arrow { color: var(--brand); font-size: 1.8rem; text-align: center; }
+    .mini-list { margin: 9px 0 0; padding-left: 20px; color: var(--muted); }
+    .code-wrap { position: relative; margin: 15px 0; }
+    pre, .code {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: #e9ecff;
+      background: #1c2030;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .88rem;
+      line-height: 1.7;
+    }
+    .code-label {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 99px;
+      color: #bfc6ed;
+      background: rgba(0,0,0,.18);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .code .comment { color: #8995bf; }
+    .code .keyword { color: #ff9fba; }
+    .code .string { color: #a8e6a0; }
+    .code .variable { color: #a5d9ff; }
+    .code .number { color: #ffd58c; }
+    .output {
+      margin-top: 10px;
+      padding: 13px 16px;
+      border: 1px dashed #a6e4df;
+      border-radius: 11px;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .9rem;
+    }
+    .output strong { display: block; margin-bottom: 2px; font-family: inherit; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+    .step-list { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: steps; }
+    .step-list li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; counter-increment: steps; }
+    .step-list li::before {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--brand);
+      background: var(--brand-soft);
+      content: counter(steps);
+      font-weight: 800;
+    }
+    .checklist { display: grid; gap: 11px; padding: 0; list-style: none; }
+    .checklist label { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); cursor: pointer; }
+    .checklist input { margin-top: 5px; accent-color: var(--brand); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--muted);
+      background: var(--surface);
+      font-size: .83rem;
+      font-weight: 700;
+    }
+    .tab.active, .tab:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); background: var(--surface-2); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+    td code, p code, li code, h3 code, h4 code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .9em;
+    }
+    body.dark td code, body.dark p code, body.dark li code, body.dark h3 code, body.dark h4 code { color: #d3ceff; }
+    .quiz { margin-top: 18px; }
+    .quiz-question { margin-bottom: 10px; font-weight: 800; }
+    .quiz-options { display: grid; gap: 8px; }
+    .quiz-option {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+      text-align: left;
+    }
+    .quiz-option:hover { border-color: var(--brand); }
+    .quiz-option.correct { border-color: var(--cyan); background: var(--cyan-soft); }
+    .quiz-option.wrong { border-color: var(--rose); background: var(--rose-soft); }
+    .feedback { min-height: 24px; margin-top: 9px; color: var(--muted); font-size: .88rem; }
+    .simulator {
+      padding: 21px;
+      border: 1px solid #c9c2ff;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--brand-soft), var(--surface));
+    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .field { display: grid; gap: 5px; flex: 1 1 160px; }
+    .field label { color: var(--muted); font-size: .8rem; font-weight: 800; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+    input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(91, 75, 219, .13); }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 21px 0 6px;
+    }
+    .flow-step {
+      min-width: 135px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: center;
+    }
+    .flow-step strong { display: block; color: var(--brand); }
+    .flow-arrow { color: var(--muted); font-size: 1.3rem; }
+    .iteration-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 46px;
+      margin-top: 14px;
+      padding: 10px;
+      border: 1px dashed var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    .iteration {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-weight: 800;
+      animation: pop .25s ease both;
+    }
+    @keyframes pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .array-visual { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .array-item { min-width: 92px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; text-align: center; }
+    .array-index { padding: 4px 8px; color: var(--muted); background: var(--surface-2); font-size: .7rem; font-weight: 800; }
+    .array-value { padding: 10px 8px; font-weight: 800; }
+    details { border-top: 1px solid var(--line); }
+    details:first-of-type { border-top: 0; }
+    summary { padding: 16px 0; cursor: pointer; color: var(--brand); font-weight: 800; }
+    details p { margin: 0 0 16px; color: var(--muted); }
+    .score-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 16px 18px;
+      border-radius: 13px;
+      color: white;
+      background: linear-gradient(135deg, #5b4bdb, #1a9b96);
+    }
+    .score-card strong { font-size: 1.65rem; }
+    .footer { margin-top: 70px; padding-top: 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .back-top { display: inline-block; margin-top: 8px; font-weight: 700; }
+
+    @media (max-width: 850px) {
+      .sidebar { position: fixed; z-index: 10; left: -290px; transition: left .25s ease; box-shadow: var(--shadow); }
+      .sidebar.open { left: 0; }
+      .main { padding: 22px 20px 60px; }
+      .menu-toggle { display: inline-block !important; }
+    }
+    .menu-toggle { display: none; }
+    @media (max-width: 620px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .concept-map { grid-template-columns: 1fr; }
+      .map-arrow { transform: rotate(90deg); }
+      .hero { border-radius: 20px; }
+      .topbar { justify-content: space-between; }
+      .topbar button { font-size: .78rem; }
+    }
+
+    @media print {
+      :root {
+        --ink: #172033;
+        --muted: #4b5565;
+        --paper: #fff;
+        --surface: #fff;
+        --surface-2: #f4f5f7;
+        --line: #d7dbe3;
+      }
+      body { font-size: 10.5pt; background: white; }
+      .sidebar, .topbar, .hero-actions, .no-print, .quiz-options, .feedback,
+      .simulator button, .tabs, .menu-toggle, .back-top { display: none !important; }
+      .main { width: 100%; max-width: none; padding: 0; }
+      .hero { padding: 30px; color: #172033; background: #f0edff !important; box-shadow: none; }
+      .hero p, .eyebrow { color: #4032ae; }
+      .section { margin-top: 35px; page-break-inside: avoid; }
+      .card, .simulator { box-shadow: none; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr 1fr; }
+      a { color: inherit; text-decoration: none; }
+      pre, .code { color: #172033; background: #f4f5f7; white-space: pre-wrap; }
+      .code .comment { color: #667085; }
+      .code .keyword, .code .string, .code .variable, .code .number { color: #172033; }
+      .output { color: #16746f; background: #eefaf8; }
+      details[open] > summary { color: #4032ae; }
+      .iteration-box { page-break-inside: avoid; }
+      @page { margin: 1.5cm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#mulai">
+        <span class="brand-mark">&lt;?&gt;</span>
+        <span>PHP dari Nol</span>
+      </a>
+      <div class="side-label">Navigasi materi</div>
+      <nav class="toc" aria-label="Daftar isi">
+        <a href="#mulai">Mulai di sini</a>
+        <a href="#peta">Peta perjalanan</a>
+        <a href="#pertemuan-1">Pertemuan 1</a>
+        <a href="#pengenalan">1. Mengenal PHP</a>
+        <a href="#environment">2. Menyiapkan alat</a>
+        <a href="#sintaks">3. Sintaks dasar</a>
+        <a href="#variabel">4. Variabel & tipe data</a>
+        <a href="#operator">5. Operator</a>
+        <a href="#latihan-1">Latihan Pertemuan 1</a>
+        <a href="#pertemuan-2">Pertemuan 2</a>
+        <a href="#percabangan">1. Percabangan</a>
+        <a href="#perulangan">2. Perulangan</a>
+        <a href="#array">3. Array</a>
+        <a href="#latihan-2">Latihan Pertemuan 2</a>
+        <a href="#proyek">Proyek mini</a>
+        <a href="#penutup">Ringkasan & lanjut</a>
+      </nav>
+      <div class="side-progress">
+        <strong id="progressText">0% selesai dibaca</strong>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar no-print">
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Buka navigasi">☰ Menu</button>
+        <span style="flex:1"></span>
+        <button class="icon-btn" id="themeToggle" title="Ganti tema">☾ Tema</button>
+        <button class="primary-btn" onclick="window.print()">⎙ Cetak / Simpan PDF</button>
+      </div>
+
+      <header class="hero" id="mulai">
+        <div class="eyebrow">Modul interaktif · PHP dasar</div>
+        <h1>Belajar PHP dari nol, pelan-pelan sampai bisa membuat program kecil.</h1>
+        <p>Materi Pertemuan 1 & 2 dirancang untuk yang benar-benar baru mengenal pemrograman. Baca penjelasan singkatnya, coba simulatornya, lalu uji pemahamanmu.</p>
+        <div class="hero-actions no-print">
+          <a class="primary-btn" href="#peta" style="background:white;color:#4d3cc8;border-color:white">Mulai belajar ↓</a>
+          <button class="outline-btn" onclick="window.print()">Cetak sebagai PDF</button>
+        </div>
+      </header>
+
+      <section class="section" id="peta">
+        <div class="section-head">
+          <div class="kicker">Orientasi</div>
+          <h2>Bayangkan program sebagai resep</h2>
+          <p class="lead">Pemrograman bukan sulap. Kita menuliskan langkah-langkah yang sangat jelas agar komputer tahu apa yang harus dilakukan.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card info-card">
+            <div class="number">1</div>
+            <h3>Data</h3>
+            <p class="muted">Bahan yang dipakai program: nama, nilai, harga, atau daftar buah.</p>
+          </article>
+          <article class="card info-card">
+            <div class="number">2</div>
+            <h3>Aturan</h3>
+            <p class="muted">Langkah dan keputusan: hitung, bandingkan, ulangi, atau pilih.</p>
+          </article>
+          <article class="card info-card">
+            <div class="number">3</div>
+            <h3>Hasil</h3>
+            <p class="muted">Informasi yang ditampilkan program, misalnya “Lulus” atau total belanja.</p>
+          </article>
+        </div>
+        <div class="callout tip">
+          <span>💡</span>
+          <div><strong>Cara memakai modul ini:</strong> jangan hanya membaca kode. Tebak dulu hasilnya, klik simulator, lalu ubah contoh angkanya untuk melihat apa yang berubah.</div>
+        </div>
+      </section>
+
+      <section class="section" id="pertemuan-1">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1</div>
+          <h2>Pengenalan PHP & dasar pemrograman</h2>
+          <p class="lead">Di bagian ini kita mengenal PHP, menyiapkan lingkungan kerja, lalu belajar menyimpan dan mengolah data.</p>
+        </div>
+        <div class="card">
+          <h3>Target setelah belajar</h3>
+          <div class="grid-2">
+            <ul class="mini-list">
+              <li>Menjelaskan fungsi PHP di dalam web.</li>
+              <li>Membedakan browser dan server.</li>
+              <li>Membuat file PHP sederhana.</li>
+              <li>Menggunakan <code>echo</code> untuk menampilkan data.</li>
+            </ul>
+            <ul class="mini-list">
+              <li>Menyimpan data di dalam variabel.</li>
+              <li>Mengenali tipe data dasar.</li>
+              <li>Menggunakan operator untuk menghitung dan membandingkan.</li>
+              <li>Membuat program sederhana.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pengenalan">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1 · Bagian 1</div>
+          <h2>Apa itu PHP?</h2>
+          <p class="lead">PHP adalah bahasa pemrograman yang biasanya dijalankan di server untuk membuat halaman web yang dinamis.</p>
+        </div>
+        <div class="card">
+          <h3>HTML membuat kerangka, PHP membuat isi yang bisa berubah</h3>
+          <p>Jika HTML adalah kerangka rumah, PHP dapat dianggap sebagai petugas yang mengisi rumah itu dengan data yang sesuai. Misalnya, nama pengguna setelah login atau daftar nilai dari database.</p>
+          <div class="code-wrap">
+            <span class="code-label">contoh PHP</span>
+            <pre class="code"><span class="keyword">&lt;?php</span>
+<span class="keyword">echo</span> <span class="string">"Hello World!"</span>;
+<span class="keyword">?&gt;</span></pre>
+          </div>
+          <div class="output"><strong>Hasil di browser</strong>Hello World!</div>
+          <div class="callout warn">
+            <span>🧠</span>
+            <div><strong>Inti penting:</strong> browser tidak membaca dan menjalankan PHP secara langsung. Server memproses PHP terlebih dahulu, lalu mengirimkan hasil akhirnya—biasanya HTML—kepada browser.</div>
+          </div>
+          <h3>Alur sebuah halaman PHP</h3>
+          <div class="concept-map">
+            <div class="map-node browser"><strong>🌐 Browser</strong><p class="muted">Meminta halaman kepada server.</p><small>Request</small></div>
+            <div class="map-arrow">→</div>
+            <div class="map-node server"><strong>⚙️ Web server + PHP</strong><p class="muted">Menjalankan kode PHP dan menghasilkan HTML.</p><small>Response</small></div>
+          </div>
+          <div class="concept-map" style="margin-top:10px">
+            <div class="map-node server"><strong>📄 Hasil HTML</strong><p class="muted">Isi halaman yang sudah siap dibaca.</p></div>
+            <div class="map-arrow">→</div>
+            <div class="map-node browser"><strong>👀 Browser</strong><p class="muted">Menampilkan halaman kepada pengguna.</p></div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:17px">
+          <div class="card">
+            <h3>Client-side</h3>
+            <p class="muted">Kode yang berjalan di perangkat pengguna, biasanya di browser.</p>
+            <ul class="mini-list"><li>HTML — struktur</li><li>CSS — tampilan</li><li>JavaScript — interaksi</li></ul>
+          </div>
+          <div class="card">
+            <h3>Server-side</h3>
+            <p class="muted">Kode yang berjalan di server sebelum hasilnya dikirim ke browser.</p>
+            <ul class="mini-list"><li>PHP</li><li>Python</li><li>Java / Node.js</li></ul>
+          </div>
+        </div>
+        <div class="card quiz no-print">
+          <div class="quiz-question">Cek cepat: siapa yang memproses kode PHP?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">Browser pengguna</button>
+            <button class="quiz-option" data-correct="true">Web server</button>
+            <button class="quiz-option" data-correct="false">Keyboard</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section class="section" id="environment">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1 · Bagian 2</div>
+          <h2>Menyiapkan alat untuk menjalankan PHP</h2>
+          <p class="lead">PHP perlu dijalankan melalui web server. Untuk pemula, XAMPP adalah salah satu pilihan yang mudah karena sudah membawa Apache dan PHP.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Yang perlu disiapkan</h3>
+            <ul class="checklist">
+              <li><label><input type="checkbox" /> XAMPP terpasang di komputer</label></li>
+              <li><label><input type="checkbox" /> Apache aktif di XAMPP Control Panel</label></li>
+              <li><label><input type="checkbox" /> Folder project di <code>C:\xampp\htdocs\</code></label></li>
+              <li><label><input type="checkbox" /> File bernama <code>index.php</code></label></li>
+              <li><label><input type="checkbox" /> Browser membuka alamat localhost</label></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Langkah pertama</h3>
+            <ol class="step-list">
+              <li><div>Buat folder <code>belajar-php</code> di dalam <code>htdocs</code>.</div></li>
+              <li><div>Buat file <code>index.php</code> dan isi dengan kode PHP.</div></li>
+              <li><div>Aktifkan <strong>Apache</strong> melalui XAMPP.</div></li>
+              <li><div>Buka <code>http://localhost/belajar-php/</code>.</div></li>
+            </ol>
+          </div>
+        </div>
+        <div class="callout warn">
+          <span>⚠️</span>
+          <div><strong>Kesalahan yang sering terjadi:</strong> file PHP tidak cukup dibuka dengan double-click. Jalankan melalui alamat <code>localhost</code> agar Apache memproses kodenya.</div>
+        </div>
+      </section>
+
+      <section class="section" id="sintaks">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1 · Bagian 3</div>
+          <h2>Bahasa dasar PHP: tag, instruksi, dan output</h2>
+          <p class="lead">Anggap setiap baris kode sebagai instruksi kecil. Kita menulis instruksi PHP di dalam tag PHP.</p>
+        </div>
+        <div class="card">
+          <div class="tabs no-print" role="tablist">
+            <button class="tab active" data-tab="tag">Tag PHP</button>
+            <button class="tab" data-tab="statement">Statement</button>
+            <button class="tab" data-tab="comment">Komentar</button>
+            <button class="tab" data-tab="output">echo & print</button>
+          </div>
+          <div class="tab-panel active" id="tab-tag">
+            <h3>Tag PHP</h3>
+            <p>Kode PHP biasanya ditulis di antara <code>&lt;?php</code> dan <code>?&gt;</code>. Jika seluruh file berisi PHP, tag penutup boleh tidak ditulis.</p>
+            <pre class="code"><span class="keyword">&lt;?php</span>
+<span class="keyword">echo</span> <span class="string">"Belajar PHP"</span>;
+<span class="keyword">?&gt;</span></pre>
+          </div>
+          <div class="tab-panel" id="tab-statement">
+            <h3>Statement dan titik koma</h3>
+            <p>Statement adalah satu instruksi. Kebanyakan statement PHP diakhiri titik koma <code>;</code>.</p>
+            <pre class="code"><span class="keyword">&lt;?php</span>
+<span class="keyword">echo</span> <span class="string">"Halo"</span>;
+<span class="keyword">echo</span> <span class="string">"Belajar PHP"</span>;</pre>
+          </div>
+          <div class="tab-panel" id="tab-comment">
+            <h3>Komentar</h3>
+            <p>Komentar adalah catatan untuk manusia. PHP melewatinya dan tidak menjalankannya.</p>
+            <pre class="code"><span class="comment">// Komentar satu baris</span>
+<span class="comment"># Ini juga komentar</span>
+<span class="comment">/*
+   Komentar beberapa baris
+*/</span></pre>
+          </div>
+          <div class="tab-panel" id="tab-output">
+            <h3><code>echo</code> dan <code>print</code></h3>
+            <p>Keduanya dapat digunakan untuk menghasilkan output. Untuk tahap awal, gunakan <code>echo</code> karena paling sering ditemui.</p>
+            <pre class="code"><span class="keyword">echo</span> <span class="string">"Hello World!"</span>;
+<span class="keyword">print</span> <span class="string">"Teks lain"</span>;</pre>
+            <div class="output"><strong>Hasil</strong>Hello World!Teks lain</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="variabel">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1 · Bagian 4</div>
+          <h2>Variabel dan tipe data</h2>
+          <p class="lead">Variabel adalah “kotak bernama” untuk menyimpan data. Nama kotak membantu kita memakai data itu kembali.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Variabel PHP diawali <code>$</code></h3>
+            <pre class="code"><span class="variable">$nama</span> = <span class="string">"Budi"</span>;
+<span class="variable">$umur</span> = <span class="number">20</span>;
+
+<span class="keyword">echo</span> <span class="variable">$nama</span>;</pre>
+            <div class="callout tip"><span>📦</span><div><strong>Ingat:</strong> tanda <code>=</code> di sini berarti “isi variabel dengan”, bukan “sama dengan” dalam matematika.</div></div>
+            <h4>Nama yang benar</h4>
+            <p><code>$nama</code> · <code>$nama_mahasiswa</code> · <code>$umur2</code> · <code>$totalHarga</code></p>
+            <h4>Nama yang salah</h4>
+            <p><code>$2nama</code> · <code>$nama mahasiswa</code></p>
+          </div>
+          <div class="card">
+            <h3>Program biodata</h3>
+            <pre class="code"><span class="variable">$nama</span> = <span class="string">"Andi"</span>;
+<span class="variable">$umur</span> = <span class="number">20</span>;
+<span class="variable">$jurusan</span> = <span class="string">"Informatika"</span>;
+
+<span class="keyword">echo</span> <span class="string">"Nama: "</span> . <span class="variable">$nama</span>;
+<span class="keyword">echo</span> <span class="string">"&lt;br&gt;"</span>;
+<span class="keyword">echo</span> <span class="string">"Umur: "</span> . <span class="variable">$umur</span>;</pre>
+            <div class="output"><strong>Hasil</strong>Nama: Andi<br />Umur: 20</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <h3>Jenis data yang perlu dikenali</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tipe</th><th>Contoh</th><th>Makna mudah</th></tr></thead>
+              <tbody>
+                <tr><td>String</td><td><code>"Andi"</code></td><td>Teks</td></tr>
+                <tr><td>Integer</td><td><code>20</code></td><td>Bilangan bulat</td></tr>
+                <tr><td>Float</td><td><code>85.5</code></td><td>Bilangan desimal</td></tr>
+                <tr><td>Boolean</td><td><code>true</code> / <code>false</code></td><td>Ya atau tidak</td></tr>
+                <tr><td>Array</td><td><code>["Apel", "Jeruk"]</code></td><td>Kumpulan beberapa data</td></tr>
+                <tr><td>Null</td><td><code>null</code></td><td>Belum memiliki nilai</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="simulator no-print" style="margin-top:17px">
+          <h3>Coba sendiri: buat sapaan dari variabel</h3>
+          <p class="muted">Program di bawah meniru konsep <code>$nama</code>, lalu menggabungkannya dengan teks.</p>
+          <div class="form-row">
+            <div class="field"><label for="nameInput">Isi variabel $nama</label><input id="nameInput" type="text" value="Budi" /></div>
+            <button class="primary-btn" id="greetBtn">Jalankan kode</button>
+          </div>
+          <div class="output" id="greetOutput"><strong>Hasil simulasi</strong>Halo, Budi! Selamat belajar PHP.</div>
+        </div>
+      </section>
+
+      <section class="section" id="operator">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 1 · Bagian 5</div>
+          <h2>Operator: alat untuk mengolah data</h2>
+          <p class="lead">Operator adalah simbol yang memberi tahu PHP cara menghitung, membandingkan, atau menggabungkan data.</p>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kelompok</th><th>Operator</th><th>Contoh</th><th>Untuk apa?</th></tr></thead>
+              <tbody>
+                <tr><td>Aritmatika</td><td><code>+ - * / %</code></td><td><code>$a + $b</code></td><td>Menghitung angka</td></tr>
+                <tr><td>Assignment</td><td><code>= += -=</code></td><td><code>$x += 5</code></td><td>Mengisi atau mengubah nilai</td></tr>
+                <tr><td>Perbandingan</td><td><code>== === != &gt; &lt;</code></td><td><code>$nilai &gt;= 75</code></td><td>Menghasilkan true/false</td></tr>
+                <tr><td>Logika</td><td><code>&amp;&amp; || !</code></td><td><code>$umur &gt;= 18 &amp;&amp; $aktif</code></td><td>Menggabungkan kondisi</td></tr>
+                <tr><td>Gabung teks</td><td><code>.</code></td><td><code>"Hai " . $nama</code></td><td>Menyambung string</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:17px">
+          <div class="card">
+            <h3>Contoh aritmatika</h3>
+            <pre class="code"><span class="variable">$a</span> = <span class="number">10</span>;
+<span class="variable">$b</span> = <span class="number">3</span>;
+
+<span class="keyword">echo</span> <span class="variable">$a</span> + <span class="variable">$b</span>; <span class="comment">// 13</span>
+<span class="keyword">echo</span> <span class="variable">$a</span> % <span class="variable">$b</span>; <span class="comment">// 1</span></pre>
+            <p class="muted"><code>%</code> adalah sisa pembagian. Ini berguna untuk mengecek bilangan ganjil/genap.</p>
+          </div>
+          <div class="card">
+            <h3><code>==</code> vs <code>===</code></h3>
+            <p><code>==</code> membandingkan nilai. <code>===</code> membandingkan nilai <em>dan</em> tipe data.</p>
+            <pre class="code"><span class="number">10</span> == <span class="string">"10"</span>  <span class="comment">// true</span>
+<span class="number">10</span> === <span class="string">"10"</span> <span class="comment">// false</span></pre>
+            <div class="callout tip"><span>✅</span><div>Dalam kode modern, gunakan <code>===</code> saat memang menginginkan nilai dan tipe data yang sama.</div></div>
+          </div>
+        </div>
+        <div class="card quiz no-print">
+          <div class="quiz-question">Jika <code>$a = 10</code> dan <code>$b = 3</code>, berapa hasil <code>$a % $b</code>?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">0</button>
+            <button class="quiz-option" data-correct="true">1</button>
+            <button class="quiz-option" data-correct="false">3</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section class="section" id="latihan-1">
+        <div class="section-head">
+          <div class="kicker">Latihan</div>
+          <h2>Latihan Pertemuan 1</h2>
+          <p class="lead">Kerjakan dengan menulis variabel terlebih dahulu, baru lakukan proses dan tampilkan hasilnya.</p>
+        </div>
+        <div class="card">
+          <details open>
+            <summary>Latihan 1 — Biodata</summary>
+            <p>Buat program yang menampilkan nama, NIM, jurusan, alamat, dan umur. Gunakan satu variabel untuk setiap data.</p>
+            <pre class="code"><span class="comment">// Kerangka awal</span>
+<span class="variable">$nama</span> = <span class="string">"..."</span>;
+<span class="variable">$nim</span> = <span class="string">"..."</span>;
+<span class="comment">// lanjutkan sendiri...</span></pre>
+          </details>
+          <details>
+            <summary>Latihan 2 — Luas persegi</summary>
+            <p>Jika sisi = 10, hitung luas dengan rumus <code>luas = sisi × sisi</code>.</p>
+            <pre class="code"><span class="variable">$sisi</span> = <span class="number">10</span>;
+<span class="variable">$luas</span> = <span class="variable">$sisi</span> * <span class="variable">$sisi</span>;</pre>
+          </details>
+          <details>
+            <summary>Latihan 3 — Total belanja</summary>
+            <p>Harga barang = 15.000 dan jumlah = 3. Hitung total dengan perkalian.</p>
+          </details>
+          <details>
+            <summary>Latihan 4 — Nilai mahasiswa</summary>
+            <p>Nilai tugas = 80, UTS = 75, UAS = 90. Hitung rata-ratanya.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="section" id="pertemuan-2">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 2</div>
+          <h2>Percabangan, perulangan & array</h2>
+          <p class="lead">Sekarang program kita belajar mengambil keputusan, mengerjakan sesuatu berkali-kali, dan mengelola banyak data.</p>
+        </div>
+        <div class="card">
+          <h3>Tiga kemampuan baru</h3>
+          <div class="grid-3">
+            <div><strong>🔀 Memilih</strong><p class="muted">Jika nilai cukup, tampilkan “Lulus”. Jika tidak, tampilkan “Belum lulus”.</p></div>
+            <div><strong>🔁 Mengulang</strong><p class="muted">Tampilkan angka 1 sampai 100 tanpa menulis 100 baris.</p></div>
+            <div><strong>🧺 Mengelompokkan</strong><p class="muted">Simpan daftar buah dalam satu array agar mudah diproses.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="percabangan">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 2 · Bagian 1</div>
+          <h2>Percabangan: membuat program bisa memilih</h2>
+          <p class="lead">Percabangan dipakai ketika hasil program bergantung pada kondisi tertentu.</p>
+        </div>
+        <div class="card">
+          <h3>Contoh sehari-hari</h3>
+          <div class="flow">
+            <div class="flow-step"><strong>Kondisi</strong>Apakah hujan?</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Jika ya</strong>Bawa payung</div>
+            <div class="flow-arrow">/</div>
+            <div class="flow-step"><strong>Jika tidak</strong>Berangkat biasa</div>
+          </div>
+          <pre class="code"><span class="keyword">if</span> (<span class="variable">$hujan</span>) {
+    <span class="keyword">echo</span> <span class="string">"Bawa payung"</span>;
+} <span class="keyword">else</span> {
+    <span class="keyword">echo</span> <span class="string">"Tidak perlu membawa payung"</span>;
+}</pre>
+        </div>
+        <div class="grid-2" style="margin-top:17px">
+          <div class="card">
+            <h3>Empat bentuk penting</h3>
+            <ul class="mini-list">
+              <li><code>if</code> — satu kondisi.</li>
+              <li><code>if...else</code> — dua kemungkinan.</li>
+              <li><code>elseif</code> — beberapa rentang/kondisi.</li>
+              <li><code>switch</code> — satu nilai dibandingkan dengan beberapa pilihan.</li>
+            </ul>
+            <pre class="code"><span class="variable">$nilai</span> = <span class="number">85</span>;
+<span class="keyword">if</span> (<span class="variable">$nilai</span> &gt;= <span class="number">90</span>) {
+    <span class="variable">$grade</span> = <span class="string">"A"</span>;
+} <span class="keyword">elseif</span> (<span class="variable">$nilai</span> &gt;= <span class="number">80</span>) {
+    <span class="variable">$grade</span> = <span class="string">"B"</span>;
+} <span class="keyword">else</span> {
+    <span class="variable">$grade</span> = <span class="string">"C atau lebih rendah"</span>;
+}</pre>
+          </div>
+          <div class="card">
+            <h3>Nested if</h3>
+            <p class="muted">Nested if adalah <code>if</code> di dalam <code>if</code>. Kondisi kedua hanya diperiksa jika kondisi pertama benar.</p>
+            <pre class="code"><span class="keyword">if</span> (<span class="variable">$umur</span> &gt;= <span class="number">17</span>) {
+    <span class="keyword">if</span> (<span class="variable">$memilikiKTP</span>) {
+        <span class="keyword">echo</span> <span class="string">"Boleh mendaftar"</span>;
+    }
+}</pre>
+            <div class="callout tip"><span>🪜</span><div>Baca kurung kurawal sebagai “wilayah”. Kode di dalamnya hanya berjalan jika syarat di depannya terpenuhi.</div></div>
+          </div>
+        </div>
+        <div class="simulator no-print" style="margin-top:17px">
+          <h3>Coba sendiri: penentu kelulusan</h3>
+          <p class="muted">Ubah nilai untuk melihat bagaimana <code>if...else</code> mengambil keputusan.</p>
+          <div class="form-row">
+            <div class="field"><label for="scoreInput">Nilai mahasiswa</label><input id="scoreInput" type="number" min="0" max="100" value="80" /></div>
+            <button class="primary-btn" id="scoreBtn">Periksa nilai</button>
+          </div>
+          <div class="flow" id="scoreFlow">
+            <div class="flow-step"><strong>Kondisi</strong>Nilai ≥ 75?</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Hasil</strong>Lulus ✅</div>
+          </div>
+          <div class="output" id="scoreOutput"><strong>Hasil simulasi</strong>Nilai 80 → Lulus.</div>
+        </div>
+      </section>
+
+      <section class="section" id="perulangan">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 2 · Bagian 2</div>
+          <h2>Perulangan: menghindari pekerjaan berulang</h2>
+          <p class="lead">Loop menjalankan potongan kode berulang kali selama syaratnya terpenuhi.</p>
+        </div>
+        <div class="card">
+          <h3>Kapan memakai jenis loop?</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Jenis</th><th>Gunakan ketika...</th><th>Kata kunci</th></tr></thead>
+              <tbody>
+                <tr><td><code>for</code></td><td>Jumlah pengulangan sudah diketahui.</td><td>awal · kondisi · perubahan</td></tr>
+                <tr><td><code>while</code></td><td>Selama kondisi masih benar.</td><td>cek dulu, baru jalankan</td></tr>
+                <tr><td><code>do...while</code></td><td>Kode minimal harus berjalan sekali.</td><td>jalankan dulu, cek kemudian</td></tr>
+                <tr><td><code>foreach</code></td><td>Membaca setiap item di dalam array.</td><td>item demi item</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="code" style="margin-top:17px"><span class="keyword">for</span> (<span class="variable">$i</span> = <span class="number">1</span>; <span class="variable">$i</span> &lt;= <span class="number">5</span>; <span class="variable">$i</span>++) {
+    <span class="keyword">echo</span> <span class="variable">$i</span>;
+}</pre>
+          <p class="muted">Baca <code>for</code> sebagai: mulai dari 1, selama masih ≤ 5, setelah satu putaran tambahkan 1.</p>
+        </div>
+        <div class="simulator no-print" style="margin-top:17px">
+          <h3>Animasi langkah <code>for</code></h3>
+          <p class="muted">Klik tombol untuk melihat angka muncul satu per satu seperti putaran loop.</p>
+          <div class="form-row">
+            <div class="field"><label for="loopMax">Berhenti di angka</label><input id="loopMax" type="number" min="1" max="20" value="8" /></div>
+            <button class="primary-btn" id="loopBtn">Jalankan perulangan</button>
+          </div>
+          <div class="iteration-box" id="iterationBox"><span class="muted">Hasil loop akan muncul di sini.</span></div>
+        </div>
+        <div class="grid-2" style="margin-top:17px">
+          <div class="card">
+            <h3><code>break</code> dan <code>continue</code></h3>
+            <p><code>break</code> menghentikan loop sepenuhnya. <code>continue</code> melewati putaran saat ini lalu lanjut ke putaran berikutnya.</p>
+            <pre class="code"><span class="keyword">for</span> (<span class="variable">$i</span> = <span class="number">1</span>; <span class="variable">$i</span> &lt;= <span class="number">5</span>; <span class="variable">$i</span>++) {
+    <span class="keyword">if</span> (<span class="variable">$i</span> === <span class="number">3</span>) <span class="keyword">continue</span>;
+    <span class="keyword">echo</span> <span class="variable">$i</span>;
+}</pre>
+            <div class="output"><strong>Hasil</strong>1245 — angka 3 dilewati.</div>
+          </div>
+          <div class="card">
+            <h3>Jangan lupa mengubah kondisi</h3>
+            <p>Pada <code>while</code>, variabel kondisi harus berubah. Jika tidak, loop bisa berjalan selamanya.</p>
+            <pre class="code"><span class="variable">$i</span> = <span class="number">1</span>;
+<span class="keyword">while</span> (<span class="variable">$i</span> &lt;= <span class="number">10</span>) {
+    <span class="keyword">echo</span> <span class="variable">$i</span>;
+    <span class="variable">$i</span>++;
+}</pre>
+            <div class="callout warn"><span>⏱️</span><div>Baris <code>$i++</code> penting karena membuat program mendekati kondisi berhenti.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="array">
+        <div class="section-head">
+          <div class="kicker">Pertemuan 2 · Bagian 3</div>
+          <h2>Array: satu nama untuk banyak data</h2>
+          <p class="lead">Daripada membuat <code>$buah1</code>, <code>$buah2</code>, dan <code>$buah3</code>, kita dapat mengumpulkannya di dalam satu array.</p>
+        </div>
+        <div class="card">
+          <pre class="code"><span class="variable">$buah</span> = [<span class="string">"Apel"</span>, <span class="string">"Jeruk"</span>, <span class="string">"Mangga"</span>];</pre>
+          <div class="array-visual" aria-label="Visualisasi indexed array">
+            <div class="array-item"><div class="array-index">index 0</div><div class="array-value">Apel</div></div>
+            <div class="array-item"><div class="array-index">index 1</div><div class="array-value">Jeruk</div></div>
+            <div class="array-item"><div class="array-index">index 2</div><div class="array-value">Mangga</div></div>
+          </div>
+          <div class="callout tip"><span>🔢</span><div><strong>Perhatikan:</strong> index array dimulai dari <code>0</code>, bukan 1. Jadi <code>$buah[0]</code> adalah “Apel”.</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:17px">
+          <div class="card">
+            <h3>Indexed array</h3>
+            <p class="muted">Key/index otomatis berupa angka.</p>
+            <pre class="code"><span class="variable">$buah</span>[] = <span class="string">"Pisang"</span>;
+<span class="keyword">echo</span> <span class="variable">$buah</span>[<span class="number">1</span>];
+<span class="keyword">echo</span> <span class="function">count</span>(<span class="variable">$buah</span>);</pre>
+            <p><code>count()</code> menghitung jumlah elemen.</p>
+          </div>
+          <div class="card">
+            <h3>Associative array</h3>
+            <p class="muted">Key dibuat sendiri agar lebih bermakna.</p>
+            <pre class="code"><span class="variable">$mahasiswa</span> = [
+    <span class="string">"nama"</span> =&gt; <span class="string">"Andi"</span>,
+    <span class="string">"nim"</span> =&gt; <span class="string">"2026001"</span>,
+    <span class="string">"nilai"</span> =&gt; <span class="number">85</span>
+];
+<span class="keyword">echo</span> <span class="variable">$mahasiswa</span>[<span class="string">"nama"</span>];</pre>
+          </div>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <h3><code>foreach</code>: baca isi array satu per satu</h3>
+          <pre class="code"><span class="keyword">foreach</span> (<span class="variable">$buah</span> <span class="keyword">as</span> <span class="variable">$item</span>) {
+    <span class="keyword">echo</span> <span class="variable">$item</span>;
+}</pre>
+          <div class="output"><strong>Hasil</strong>Apel<br />Jeruk<br />Mangga</div>
+          <p class="muted" style="margin-bottom:0">Array multidimensi adalah array yang berisi array lain—berguna untuk data banyak mahasiswa, misalnya setiap mahasiswa punya nama dan nilai.</p>
+        </div>
+        <div class="card quiz no-print" style="margin-top:17px">
+          <div class="quiz-question">Apa hasil dari <code>$buah[0]</code> jika array berisi Apel, Jeruk, Mangga?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="true">Apel</button>
+            <button class="quiz-option" data-correct="false">Jeruk</button>
+            <button class="quiz-option" data-correct="false">0</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section class="section" id="latihan-2">
+        <div class="section-head">
+          <div class="kicker">Latihan</div>
+          <h2>Latihan Pertemuan 2</h2>
+          <p class="lead">Mulai dari soal kecil. Setelah berhasil, ubah nilai atau datanya untuk menguji apakah programmu tetap bekerja.</p>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <h4>1. Ganjil atau genap</h4>
+              <p class="muted">Gunakan <code>$angka % 2</code>. Jika hasilnya 0, angka tersebut genap.</p>
+              <h4>2. Lulus atau tidak</h4>
+              <p class="muted">Nilai ≥ 75 berarti Lulus. Gunakan <code>if...else</code>.</p>
+              <h4>3. Grade nilai</h4>
+              <p class="muted">90–100 A, 80–89 B, 70–79 C, 60–69 D, di bawah 60 E.</p>
+              <h4>4. Angka 1 sampai 100</h4>
+              <p class="muted">Gunakan <code>for</code>, bukan menulis 100 baris.</p>
+            </div>
+            <div>
+              <h4>5. Tabel perkalian 5</h4>
+              <p class="muted">Tampilkan 5 × 1 sampai 5 × 10 dengan <code>for</code>.</p>
+              <h4>6. Daftar buah</h4>
+              <p class="muted">Simpan lima buah dalam array dan tampilkan dengan <code>foreach</code>.</p>
+              <h4>7. Data mahasiswa</h4>
+              <p class="muted">Pakai associative array untuk nama, NIM, jurusan, dan nilai. Tampilkan status kelulusan.</p>
+            </div>
+          </div>
+          <div class="callout tip"><span>🧩</span><div><strong>Petunjuk urutan:</strong> data → proses → keputusan/perulangan → output. Jika bingung, tulis empat kata itu di kertas sebelum mengetik kode.</div></div>
+        </div>
+      </section>
+
+      <section class="section" id="proyek">
+        <div class="section-head">
+          <div class="kicker">Proyek mini</div>
+          <h2>Gabungkan semuanya: daftar mahasiswa</h2>
+          <p class="lead">Contoh ini menggabungkan array multidimensi, <code>foreach</code>, variabel, operator perbandingan, dan <code>if...else</code>.</p>
+        </div>
+        <div class="card">
+          <pre class="code"><span class="variable">$mahasiswa</span> = [
+    [<span class="string">"nama"</span> =&gt; <span class="string">"Andi"</span>, <span class="string">"nilai"</span> =&gt; <span class="number">85</span>],
+    [<span class="string">"nama"</span> =&gt; <span class="string">"Budi"</span>, <span class="string">"nilai"</span> =&gt; <span class="number">65</span>],
+    [<span class="string">"nama"</span> =&gt; <span class="string">"Citra"</span>, <span class="string">"nilai"</span> =&gt; <span class="number">90</span>]
+];
+
+<span class="keyword">foreach</span> (<span class="variable">$mahasiswa</span> <span class="keyword">as</span> <span class="variable">$data</span>) {
+    <span class="keyword">echo</span> <span class="string">"Nama: "</span> . <span class="variable">$data</span>[<span class="string">"nama"</span>];
+    <span class="keyword">if</span> (<span class="variable">$data</span>[<span class="string">"nilai"</span>] &gt;= <span class="number">75</span>) {
+        <span class="keyword">echo</span> <span class="string">"Status: Lulus"</span>;
+    } <span class="keyword">else</span> {
+        <span class="keyword">echo</span> <span class="string">"Status: Tidak Lulus"</span>;
+    }
+}</pre>
+        </div>
+        <div class="simulator no-print" style="margin-top:17px">
+          <h3>Lihat hasil proyek mini</h3>
+          <p class="muted">Ubah data di form untuk merasakan bagaimana array dan percabangan bekerja bersama.</p>
+          <div class="form-row">
+            <div class="field"><label for="studentName">Nama</label><input id="studentName" type="text" value="Dewi" /></div>
+            <div class="field"><label for="studentScore">Nilai</label><input id="studentScore" type="number" min="0" max="100" value="88" /></div>
+            <button class="primary-btn" id="studentBtn">Tambahkan data</button>
+          </div>
+          <div id="studentResults" class="grid-3" style="margin-top:17px"></div>
+        </div>
+      </section>
+
+      <section class="section" id="penutup">
+        <div class="section-head">
+          <div class="kicker">Penutup</div>
+          <h2>Kamu sudah punya fondasi PHP</h2>
+          <p class="lead">Fondasi ini cukup untuk mulai membaca program sederhana dan membuat latihan kecil sendiri.</p>
+        </div>
+        <div class="score-card">
+          <div><strong>Checklist kemampuan</strong><br /><span>Selesaikan checklist di bawah sebelum lanjut ke materi berikutnya.</span></div>
+          <strong>✓</strong>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <ul class="checklist">
+            <li><label><input type="checkbox" /> Saya bisa menjelaskan bahwa PHP berjalan di server.</label></li>
+            <li><label><input type="checkbox" /> Saya bisa membuat variabel dan menampilkan isinya.</label></li>
+            <li><label><input type="checkbox" /> Saya bisa memakai operator aritmatika dan perbandingan.</label></li>
+            <li><label><input type="checkbox" /> Saya bisa membuat keputusan dengan <code>if...else</code>.</label></li>
+            <li><label><input type="checkbox" /> Saya bisa mengulang kode dengan <code>for</code> atau <code>foreach</code>.</label></li>
+            <li><label><input type="checkbox" /> Saya memahami index array dimulai dari 0.</label></li>
+            <li><label><input type="checkbox" /> Saya bisa menggabungkan array, loop, dan kondisi.</label></li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <h3>Jalur belajar berikutnya</h3>
+          <div class="flow">
+            <div class="flow-step"><strong>Selesai</strong>Dasar PHP</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Berikutnya</strong>Function</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Lanjut</strong>Form & input</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Kemudian</strong>Database & CRUD</div>
+          </div>
+          <p class="muted">Setelah itu, materi dapat berkembang ke session, authentication, OOP, dan framework Laravel.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <strong>Materi Belajar PHP — Pertemuan 1 & 2</strong>
+        <br />Dibuat ulang menjadi modul interaktif yang mudah dibaca untuk pemula.
+        <br /><a class="back-top" href="#mulai">↑ Kembali ke atas</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Navigasi dan progres baca
+    const sidebar = document.getElementById("sidebar");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const sections = [...document.querySelectorAll(".section, .hero")];
+
+    function updateProgress() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = scrollable <= 0 ? 100 : Math.min(100, Math.round((window.scrollY / scrollable) * 100));
+      progressFill.style.width = percent + "%";
+      progressText.textContent = percent + "% selesai dibaca";
+      let current = "";
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 130) current = section.id;
+      });
+      tocLinks.forEach(link => link.classList.toggle("active", link.getAttribute("href") === "#" + current));
+    }
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+
+    document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+    tocLinks.forEach(link => link.addEventListener("click", () => sidebar.classList.remove("open")));
+
+    // Tema gelap
+    const savedTheme = localStorage.getItem("php-module-theme");
+    if (savedTheme === "dark") document.body.classList.add("dark");
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("php-module-theme", document.body.classList.contains("dark") ? "dark" : "light");
+    });
+
+    // Tab sintaks
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const group = tab.closest(".card");
+        group.querySelectorAll(".tab").forEach(item => item.classList.remove("active"));
+        group.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+        tab.classList.add("active");
+        group.querySelector("#tab-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Kuis dengan feedback
+    document.querySelectorAll(".quiz").forEach(quiz => {
+      const feedback = quiz.querySelector(".feedback");
+      quiz.querySelectorAll(".quiz-option").forEach(option => {
+        option.addEventListener("click", () => {
+          quiz.querySelectorAll(".quiz-option").forEach(item => item.classList.remove("correct", "wrong"));
+          const correct = option.dataset.correct === "true";
+          option.classList.add(correct ? "correct" : "wrong");
+          feedback.textContent = correct
+            ? "Benar! Kamu sudah menangkap konsep utamanya."
+            : "Belum tepat. Coba baca kembali penjelasan di atas, lalu pilih lagi.";
+          feedback.style.color = correct ? "var(--cyan)" : "var(--rose)";
+        });
+      });
+    });
+
+    // Simulator variabel
+    function renderGreeting() {
+      const name = document.getElementById("nameInput").value.trim() || "teman";
+      document.getElementById("greetOutput").innerHTML = "<strong>Hasil simulasi</strong>Halo, " + escapeHtml(name) + "! Selamat belajar PHP.";
+    }
+    document.getElementById("greetBtn").addEventListener("click", renderGreeting);
+    document.getElementById("nameInput").addEventListener("keydown", event => { if (event.key === "Enter") renderGreeting(); });
+
+    // Simulator percabangan
+    function renderScore() {
+      let score = Number(document.getElementById("scoreInput").value);
+      if (Number.isNaN(score)) score = 0;
+      const passed = score >= 75;
+      document.getElementById("scoreFlow").innerHTML =
+        '<div class="flow-step"><strong>Kondisi</strong>' + score + ' ≥ 75?</div>' +
+        '<div class="flow-arrow">→</div>' +
+        '<div class="flow-step"><strong>Hasil</strong>' + (passed ? "Lulus ✅" : "Tidak lulus ❌") + '</div>';
+      document.getElementById("scoreOutput").innerHTML = "<strong>Hasil simulasi</strong>Nilai " + score + " → " + (passed ? "Lulus." : "Tidak lulus.");
+    }
+    document.getElementById("scoreBtn").addEventListener("click", renderScore);
+
+    // Simulator loop
+    document.getElementById("loopBtn").addEventListener("click", () => {
+      const max = Math.max(1, Math.min(20, Number(document.getElementById("loopMax").value) || 1));
+      const box = document.getElementById("iterationBox");
+      box.innerHTML = "";
+      for (let i = 1; i <= max; i++) {
+        const item = document.createElement("span");
+        item.className = "iteration";
+        item.style.animationDelay = (i * 45) + "ms";
+        item.textContent = i;
+        box.appendChild(item);
+      }
+    });
+
+    // Proyek mini mahasiswa
+    let students = [
+      { name: "Andi", score: 85 },
+      { name: "Budi", score: 65 },
+      { name: "Citra", score: 90 }
+    ];
+    function renderStudents() {
+      document.getElementById("studentResults").innerHTML = students.map(student => {
+        const passed = student.score >= 75;
+        return '<article class="card" style="padding:16px">' +
+          '<strong>' + escapeHtml(student.name) + '</strong>' +
+          '<div class="muted">Nilai: ' + student.score + '</div>' +
+          '<div style="margin-top:8px;color:' + (passed ? "var(--cyan)" : "var(--rose)") + ';font-weight:800">' +
+          (passed ? "Lulus ✓" : "Tidak lulus") + '</div></article>';
+      }).join("");
+    }
+    document.getElementById("studentBtn").addEventListener("click", () => {
+      const name = document.getElementById("studentName").value.trim() || "Tanpa nama";
+      const score = Math.max(0, Math.min(100, Number(document.getElementById("studentScore").value) || 0));
+      students.push({ name, score });
+      renderStudents();
+    });
+    renderStudents();
+
+    // Checklist tersimpan selama modul dibuka kembali di browser
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach((box, index) => {
+      const key = "php-module-check-" + index;
+      box.checked = localStorage.getItem(key) === "true";
+      box.addEventListener("change", () => localStorage.setItem(key, box.checked));
+    });
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+  </script>
+</body>
+</html>

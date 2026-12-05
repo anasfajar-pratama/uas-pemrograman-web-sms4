@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Modul pengantar rekursi untuk mata kuliah Basic Programming dan Algoritma semester 1. Berisi analogi, visualisasi call stack, dan contoh kode PHP dari praktikum.">
+<title>Rekursi: modul pengantar</title>
+<style>
+:root{
+  --paper: oklch(97.4% 0.012 84);
+  --paper-2: oklch(94.2% 0.015 84);
+  --paper-3: oklch(89.5% 0.017 84);
+  --ink: oklch(21% 0.012 70);
+  --ink-2: oklch(40% 0.012 70);
+  --ink-3: oklch(48% 0.013 70);
+  --rule: oklch(86% 0.014 82);
+  --rule-strong: oklch(76% 0.016 82);
+  --accent: oklch(52% 0.16 33);
+  --accent-deep: oklch(40% 0.13 33);
+  --accent-soft: oklch(94% 0.028 33);
+  --teal: oklch(42% 0.055 205);
+  --teal-soft: oklch(93.5% 0.02 205);
+  --code: oklch(20% 0.012 70);
+  --code-2: oklch(26% 0.014 70);
+  --code-text: oklch(92% 0.01 85);
+  --c-key: oklch(80% 0.12 60);
+  --c-str: oklch(84% 0.09 130);
+  --c-var: oklch(80% 0.07 240);
+  --c-num: oklch(82% 0.08 340);
+  --c-com: oklch(63% 0.015 85);
+  --c-fn: oklch(86% 0.05 90);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 16px; --sp-4: 24px; --sp-5: 36px; --sp-6: 56px; --sp-7: 88px;
+}
+
+*,*::before,*::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+body{
+  margin:0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.72 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1,h2,h3,h4{ font-family: var(--serif); font-weight: 600; line-height:1.14; letter-spacing:-0.015em; margin:0; color: var(--ink); }
+p{ margin:0 0 1.1em; }
+a{ color: var(--accent-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover{ color: var(--accent); }
+strong{ font-weight: 600; }
+::selection{ background: oklch(86% 0.05 33); }
+
+:focus-visible{
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+.skip{
+  position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--paper);
+  padding:12px 18px; z-index:100; font-size:.9rem;
+}
+.skip:focus{ left:12px; top:12px; }
+
+/* ---------- layout ---------- */
+.shell{ display:block; }
+@media (min-width:1080px){
+  .shell{ display:grid; grid-template-columns: 264px minmax(0,1fr); align-items:start; }
+}
+
+.rail{
+  position: sticky; top:0; z-index:30;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding: 0 var(--sp-3);
+}
+@media (min-width:1080px){
+  .rail{
+    height: 100vh; border-bottom:0; border-right:1px solid var(--rule);
+    display:flex; flex-direction:column; gap: var(--sp-5);
+    padding: var(--sp-5) var(--sp-4) var(--sp-4);
+    overflow-y:auto;
+  }
+}
+.rail-top{ display:none; }
+@media (min-width:1080px){
+  .rail-top{ display:block; }
+}
+.rail-title{
+  font-family: var(--serif); font-size:1.3rem; line-height:1.15; letter-spacing:-.02em;
+  margin:0;
+}
+.rail-title span{
+  display:block; font-family: var(--mono); font-size:.68rem; line-height:1.7;
+  letter-spacing:.07em; color:var(--ink-3); margin-top:8px; text-transform:uppercase;
+}
+.rail-title span b{ color: var(--accent); font-weight:500; }
+
+.rail-nav{ display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; padding: 10px 0; }
+.rail-nav::-webkit-scrollbar{ display:none; }
+@media (min-width:1080px){
+  .rail-nav{ display:flex; flex-direction:column; gap:0; overflow:visible; padding:0; }
+}
+.rail-nav a{
+  display:flex; align-items:baseline; gap:10px;
+  color: var(--ink-2); text-decoration:none;
+  padding: 9px 10px; border-left: 2px solid transparent;
+  font-size:.86rem; line-height:1.35; white-space:nowrap;
+  border-radius: 0 2px 2px 0;
+}
+.rail-nav a .n{
+  font: 500 .7rem/1 var(--mono); color: var(--ink-3); letter-spacing:.04em;
+  transform: translateY(-1px);
+}
+.rail-nav a:hover{ background: var(--paper-2); color: var(--ink); }
+.rail-nav a.is-active{ color: var(--ink); border-left-color: var(--accent); background: var(--paper-2); }
+.rail-nav a.is-active .n{ color: var(--accent); }
+@media (max-width:1079px){
+  .rail-nav{ padding: 8px 0 12px; }
+  .rail-nav a{ border-left:0; border-bottom: 2px solid transparent; padding: 6px 10px; }
+  .rail-nav a.is-active{ border-left:0; border-bottom-color: var(--accent); background: none; }
+}
+.rail-foot{
+  display:none; margin:0; font-size:.74rem; line-height:1.7; color:var(--ink-3);
+}
+@media (min-width:1080px){ .rail-foot{ display:block; margin-top:auto; } }
+
+.page{ min-width:0; max-width:100%; overflow-x:clip; }
+.readbar{
+  position: fixed; inset: 0 0 auto 0; height:2px; z-index:50; background: transparent;
+}
+.readbar i{
+  display:block; height:100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%; will-change: transform;
+}
+
+.wrap{ max-width: 1180px; padding: 0 clamp(20px, 4.6vw, 64px); min-width:0; }
+.prose{ max-width: 68ch; min-width:0; }
+
+/* ---------- hero ---------- */
+.hero{
+  padding: clamp(48px, 8vw, 104px) 0 clamp(36px, 5vw, 64px);
+  display:grid; grid-template-columns: 1fr; gap: clamp(28px, 5vw, 64px);
+  align-items:center;
+}
+@media (min-width:860px){
+  .hero{ grid-template-columns: minmax(0,1.45fr) minmax(0,.85fr); }
+}
+.meta{
+  font: 500 .74rem/1.5 var(--mono); letter-spacing:.07em; text-transform:uppercase;
+  color: var(--ink-3); margin:0 0 var(--sp-4);
+  display:flex; flex-wrap:wrap; gap:8px 14px;
+}
+.meta span{ color: var(--accent); }
+.hero h1{
+  font-size: clamp(3rem, 8vw, 5.2rem); line-height:.94; letter-spacing:-.035em;
+  margin: 0 0 var(--sp-4);
+}
+.hero h1 em{
+  font-style: italic; font-weight:400; color: var(--accent);
+  display:block; font-size:.52em; letter-spacing:-.02em; margin-top:12px; line-height:1.1;
+}
+.lead{
+  font-size: clamp(1.06rem, 1.5vw, 1.2rem); line-height:1.68; color: var(--ink-2);
+  max-width: 54ch; margin-bottom: var(--sp-5);
+}
+.hero-facts{
+  display:flex; flex-wrap:wrap; gap: var(--sp-3) var(--sp-5);
+  border-top:1px solid var(--rule); padding-top: var(--sp-3);
+}
+.hero-facts span{ font-size:.8rem; color: var(--ink-3); letter-spacing:.01em; }
+.hero-facts b{ font: 500 1.1rem/1 var(--mono); color: var(--ink); margin-right:5px; }
+.hero-jump{
+  display:inline-flex; align-items:center; gap:10px; margin-top: var(--sp-4);
+  font: 500 .85rem/1 var(--sans); color: var(--ink); text-decoration:none;
+  border-bottom: 1px solid var(--accent); padding-bottom:5px;
+}
+.hero-jump:hover{ color: var(--accent); gap:14px; }
+
+.hero-visual{ min-width:0; }
+.nest{
+  position:relative; width:100%; max-width:340px; margin: 0 auto;
+  aspect-ratio:1; border:1px solid var(--rule-strong);
+}
+.nest-frame{
+  position:absolute; inset:0; border:1px solid var(--rule);
+  animation: nestPulse 5.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.16s);
+}
+.nest-frame .nest-frame{ inset: 9%; }
+.nest-core{ position:absolute; inset: 42%; background: var(--accent); }
+@keyframes nestPulse{
+  0%, 100%{ border-color: var(--rule); }
+  46%, 54%{ border-color: var(--accent); }
+}
+.nest-cap{
+  font-size:.74rem; line-height:1.6; color: var(--ink-3);
+  max-width: 32ch; margin: var(--sp-2) auto 0; text-align:center;
+}
+
+/* ---------- sections ---------- */
+.sec{
+  padding: clamp(40px, 6vw, 76px) 0;
+  border-top: 1px solid var(--rule);
+  display:grid; grid-template-columns: 1fr; gap: var(--sp-4);
+  min-width:0;
+}
+.sec-body{ min-width:0; }
+@media (min-width:900px){
+  .sec{ grid-template-columns: 88px minmax(0,1fr); gap: var(--sp-5); }
+}
+.sec-num{
+  font-family: var(--serif); font-size:1.6rem; line-height:1; color: var(--accent);
+  font-variant-numeric: tabular-nums; letter-spacing:-.02em;
+  border-top: 2px solid var(--accent); padding-top:10px;
+}
+@media (max-width:899px){
+  .sec-num{ font-size:.8rem; font-family:var(--mono); border-top:0; padding:0; letter-spacing:.1em; }
+}
+.sec h2{
+  font-size: clamp(1.75rem, 3.4vw, 2.4rem); margin-bottom: var(--sp-4); max-width: 34ch;
+}
+.sec h3{ font-size: 1.22rem; margin: var(--sp-5) 0 var(--sp-3); }
+.sec h4{ font-size: 1rem; margin: var(--sp-4) 0 var(--sp-2); }
+.sec-lead{ color: var(--ink-2); font-size:1.06rem; }
+
+/* ---------- callouts ---------- */
+.note, .warn, .tip{
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper-2);
+  border-left: 3px solid var(--ink-3);
+  border-radius: 0 3px 3px 0;
+  margin: var(--sp-4) 0;
+  font-size:.98rem;
+}
+.note p:last-child, .warn p:last-child, .tip p:last-child{ margin-bottom:0; }
+.warn{ background: var(--accent-soft); border-left-color: var(--accent); }
+.tip{ background: var(--teal-soft); border-left-color: var(--teal); }
+.tag{
+  display:block; font: 600 .68rem/1 var(--mono); letter-spacing:.12em;
+  text-transform:uppercase; margin-bottom:8px; color: var(--ink-3);
+}
+.warn .tag{ color: var(--accent-deep); }
+.tip .tag{ color: var(--teal); }
+
+/* ---------- definition block ---------- */
+.def{
+  border-top:1px solid var(--ink); border-bottom:1px solid var(--ink);
+  padding: var(--sp-4) 0; margin: var(--sp-5) 0;
+}
+.def .tag{ color: var(--accent-deep); }
+.def p{ font-family: var(--serif); font-size:1.3rem; line-height:1.45; letter-spacing:-.01em; margin:0; max-width:46ch; }
+
+/* ---------- spec list ---------- */
+.spec{ list-style:none; margin: var(--sp-4) 0; padding:0; display:flex; flex-direction:column; gap: var(--sp-3); }
+.spec li{
+  display:grid; grid-template-columns: 42px minmax(0,1fr); gap: var(--sp-3);
+  border-top:1px solid var(--rule); padding-top: var(--sp-3);
+}
+.spec .num{
+  font: 400 1.1rem/1 var(--serif); color: var(--accent); padding-top:2px;
+}
+.spec h4{ margin:0 0 4px; font-size:1.02rem; }
+.spec p{ margin:0; font-size:.96rem; color:var(--ink-2); }
+
+/* ---------- ladder ---------- */
+.ladder{
+  list-style:none; margin: var(--sp-4) 0; padding: var(--sp-3) var(--sp-4);
+  background: var(--paper-2); border:1px solid var(--rule);
+  font-family: var(--mono); font-size:.82rem; line-height:1.9;
+  overflow-x:auto; min-width:0; max-width:100%;
+}
+.ladder li{ padding-left: calc(var(--d, 0) * 18px); white-space:nowrap; }
+.ladder .call{ color: var(--ink); }
+.ladder .eq{ color: var(--ink-3); }
+.ladder li.is-base{ color: var(--accent-deep); border-top:1px dashed var(--rule-strong); margin-top:6px; padding-top:6px; }
+.ladder li.is-final{ color: var(--accent-deep); font-weight:600; }
+
+/* ---------- code ---------- */
+.code-shell{
+  margin: var(--sp-5) 0;
+  border:1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--code);
+  overflow:hidden;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.code-shell *{ user-select:none; -webkit-user-select:none; }
+.code-bar{
+  display:flex; align-items:center; justify-content:space-between; gap: var(--sp-3);
+  padding: 9px var(--sp-3);
+  background: var(--code-2);
+  border-bottom:1px solid oklch(32% 0.012 70);
+}
+.code-file{
+  font: 500 .78rem/1.4 var(--mono); color: var(--code-text); letter-spacing:.01em;
+}
+.code-file b{ color: var(--c-key); font-weight:500; }
+.code-meta{ display:flex; gap:12px; align-items:center; font: .7rem/1.4 var(--mono); color: oklch(72% 0.014 85); }
+.ro{
+  border:1px solid oklch(40% 0.01 70); padding:1px 7px; border-radius:2px;
+  letter-spacing:.06em; text-transform:uppercase; font-size:.62rem; color: oklch(80% 0.02 85);
+}
+.code-body{ overflow-x:auto; padding: var(--sp-2) 0 var(--sp-3); }
+.cl{ display:flex; align-items:baseline; min-width:max-content; }
+.cl-no{
+  flex:0 0 auto; width:46px; padding-right:14px; text-align:right;
+  font: .74rem/1.75 var(--mono); color: oklch(60% 0.012 85); user-select:none;
+}
+.cl-src{
+  font: .82rem/1.75 var(--mono); color: var(--code-text);
+  white-space: pre; tab-size: 4; padding-right: var(--sp-4);
+}
+.cl-src:empty::after{ content:" "; }
+.t-com{ color: var(--c-com); font-style: italic; }
+.t-str{ color: var(--c-str); }
+.t-key{ color: var(--c-key); }
+.t-var{ color: var(--c-var); }
+.t-num{ color: var(--c-num); }
+.t-fn{ color: var(--c-fn); }
+.code-note{
+  font-size:.82rem; color: var(--ink-3); margin: -16px 0 var(--sp-4);
+}
+.code-note b{ color: var(--ink-2); font-weight:600; }
+
+/* ---------- inline code ---------- */
+code{
+  font: .88em/1.5 var(--mono);
+  background: var(--paper-2); border:1px solid var(--rule);
+  padding:1px 5px; border-radius:2px;
+  user-select:none; -webkit-user-select:none;
+  word-break: break-word;
+}
+pre code{ background:none; border:0; padding:0; }
+
+/* ---------- viz ---------- */
+.viz{
+  margin: var(--sp-5) 0;
+  border:1px solid var(--rule-strong);
+  border-radius:3px;
+  background: var(--paper-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  min-width:0; max-width:100%;
+}
+.viz-head{
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom:1px solid var(--rule);
+}
+.viz-title{ font: 600 .82rem/1 var(--mono); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); }
+.viz-controls{ display:flex; flex-wrap:wrap; gap: var(--sp-2); align-items:center; }
+.seg{ display:flex; border:1px solid var(--rule-strong); border-radius:2px; overflow:hidden; }
+.seg button{
+  appearance:none; border:0; background:var(--paper); color:var(--ink-2);
+  font: .78rem/1 var(--mono); padding: 7px 10px; cursor:pointer; min-width:34px;
+  border-right:1px solid var(--rule);
+}
+.seg button:last-child{ border-right:0; }
+.seg button:hover{ background: var(--paper-3); color:var(--ink); }
+.seg button.is-on{ background: var(--ink); color: var(--paper); }
+.btn{
+  appearance:none; cursor:pointer;
+  font: 500 .8rem/1 var(--sans); letter-spacing:.01em;
+  padding: 8px 13px; min-height:34px;
+  background: var(--paper); color: var(--ink);
+  border:1px solid var(--rule-strong); border-radius:2px;
+  transition: background .15s ease, border-color .15s ease;
+}
+.btn:hover{ background: var(--paper-3); border-color: var(--ink-3); }
+.btn.primary{ background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.primary:hover{ background: oklch(30% 0.012 70); }
+.btn:disabled{ opacity:.42; cursor:not-allowed; }
+.btn:disabled:hover{ background: var(--paper); border-color: var(--rule-strong); }
+
+.viz-body{ display:grid; grid-template-columns:1fr; gap: var(--sp-4); padding-top: var(--sp-4); }
+@media (min-width:820px){ .viz-body{ grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); } }
+.viz-stack{
+  display:flex; flex-direction:column; gap:6px;
+  min-height: 300px; padding: var(--sp-3);
+  background: var(--paper); border:1px solid var(--rule);
+}
+.stack-cap{
+  display:flex; justify-content:space-between; gap:8px;
+  font: .64rem/1.4 var(--mono); color: var(--ink-3); letter-spacing:.05em;
+  text-transform:uppercase; padding-bottom:2px;
+}
+.frame{
+  display:flex; align-items:center; justify-content:space-between; gap: var(--sp-3);
+  padding: 8px 11px; margin-left: calc(var(--d) * 17px);
+  background: var(--paper); border:1px solid var(--rule);
+  border-left: 3px solid var(--ink-3);
+  font: .78rem/1.45 var(--mono);
+  animation: frameIn .26s cubic-bezier(.22,.8,.3,1) both;
+}
+@keyframes frameIn{ from{ opacity:0; transform: translateY(-5px); } to{ opacity:1; transform:none; } }
+.frame.is-top{ border-left-color: var(--accent); background: oklch(98.6% 0.008 84); }
+.frame.is-base{ border-left-color: var(--accent); background: var(--accent-soft); }
+.frame.is-returning{ border-left-color: var(--teal); background: var(--teal-soft); border-style:dashed; }
+.frame .fl{ color: var(--ink); }
+.frame .fn{ color: var(--ink-3); font-size:.7rem; text-align:right; }
+.frame .ret{ color: var(--teal); font-weight:600; }
+.frame-empty{
+  padding: var(--sp-4) 0; text-align:center; color: var(--ink-3); font-size:.85rem;
+}
+.viz-side{ display:flex; flex-direction:column; gap: var(--sp-3); }
+.viz-count{
+  font: 500 .74rem/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase;
+  color: var(--ink-3); margin:0;
+}
+.viz-msg{
+  font-family: var(--serif); font-size: 1.12rem; line-height:1.5; letter-spacing:-.01em;
+  margin:0; color: var(--ink); min-height: 5.4em;
+}
+.viz-result{
+  border-top:1px solid var(--rule); padding-top: var(--sp-3);
+  font: .82rem/1.6 var(--mono); color: var(--ink-2); min-height: 2em;
+}
+.viz-result b{ color: var(--accent-deep); font-size:1.5rem; font-weight:500; }
+.viz-hint{ font-size:.78rem; color:var(--ink-3); margin:0; }
+
+/* ---------- table ---------- */
+.tbl-wrap{ margin: var(--sp-4) 0; overflow-x:auto; border-top:2px solid var(--ink); }
+table{ border-collapse:collapse; width:100%; min-width: 520px; font-size:.92rem; }
+caption{ text-align:left; font-size:.76rem; color:var(--ink-3); padding:6px 0 10px; }
+th, td{ text-align:left; padding: 11px 14px; border-bottom:1px solid var(--rule); vertical-align:top; }
+thead th{ font: 600 .72rem/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); border-bottom:1px solid var(--rule-strong); }
+tbody th{ font-weight:600; color:var(--ink); width:26%; }
+td{ color: var(--ink-2); }
+td.yes{ color: var(--teal); }
+td.no{ color: var(--accent-deep); }
+
+/* ---------- quiz ---------- */
+.quiz{ margin: var(--sp-5) 0; display:flex; flex-direction:column; gap: var(--sp-4); }
+.q{
+  border:1px solid var(--rule); border-radius:3px; padding: var(--sp-3) var(--sp-4);
+  background: var(--paper); margin:0;
+}
+.q legend{
+  font-family: var(--serif); font-size:1.06rem; font-weight:600; line-height:1.4;
+  padding:0; margin-bottom: var(--sp-3); width:100%;
+}
+.q-num{ font: 500 .7rem/1 var(--mono); color:var(--accent); margin-right:9px; }
+.q-opts{ display:flex; flex-direction:column; gap:6px; }
+.q-opts label{
+  display:flex; align-items:flex-start; gap:10px;
+  padding: 8px 11px; border:1px solid var(--rule); border-radius:2px;
+  cursor:pointer; font-size:.92rem; color:var(--ink-2); line-height:1.5;
+  transition: background .12s ease, border-color .12s ease;
+}
+.q-opts label:hover{ background: var(--paper-2); border-color: var(--rule-strong); }
+.q-opts input{ accent-color: var(--accent); margin: 3px 0 0; flex:0 0 auto; }
+.q.is-right .q-opts label.is-correct{ border-color: var(--teal); background: var(--teal-soft); color:var(--ink); }
+.q.is-wrong .q-opts label.is-chosen{ border-color: var(--accent); background: var(--accent-soft); color:var(--ink); }
+.q.is-wrong .q-opts label.is-correct{ border-color: var(--teal); border-style:dashed; }
+.q-feedback{
+  margin: var(--sp-3) 0 0; font-size:.9rem; line-height:1.6; color:var(--ink-2);
+  min-height: 1.6em; border-left:2px solid var(--rule); padding-left:12px;
+}
+.q.is-right .q-feedback{ border-left-color: var(--teal); }
+.q.is-wrong .q-feedback{ border-left-color: var(--accent); }
+
+/* ---------- tasks ---------- */
+.tasks{ list-style:none; margin: var(--sp-4) 0; padding:0; display:flex; flex-direction:column; gap: var(--sp-3); }
+.tasks li{ display:grid; grid-template-columns:34px minmax(0,1fr); gap: var(--sp-3); border-top:1px solid var(--rule); padding-top:var(--sp-3); }
+.tasks .n{ font: .74rem/1 var(--mono); color:var(--accent); padding-top:3px; }
+.tasks h4{ margin:0 0 5px; font-size:1rem; }
+.tasks p{ margin:0; font-size:.94rem; color:var(--ink-2); }
+.tasks .hint{ color: var(--ink-3); }
+
+/* ---------- checklist ---------- */
+.check{
+  border:1px solid var(--ink); border-radius:2px; padding: var(--sp-4);
+  background: var(--paper); margin-top: var(--sp-5);
+}
+.check .tag{ color: var(--ink-3); }
+.check ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.check li{ display:flex; gap:11px; align-items:flex-start; font-size:.95rem; line-height:1.55; }
+.check label{
+  display:flex; gap:11px; align-items:flex-start; cursor:pointer;
+  padding:6px 0; width:100%;
+}
+.check input{ flex:0 0 auto; margin:3px 0 0; width:13px; height:13px; accent-color: var(--teal); cursor:pointer; }
+.check input:checked + span{ color: var(--ink-3); text-decoration: line-through; text-decoration-thickness:1px; }
+
+/* ---------- footer ---------- */
+.foot{
+  border-top:1px solid var(--rule); padding: var(--sp-5) 0 var(--sp-6);
+  display:grid; grid-template-columns:1fr; gap: var(--sp-4);
+  font-size:.8rem; color: var(--ink-3);
+}
+@media (min-width:820px){ .foot{ grid-template-columns: minmax(0,1.4fr) minmax(0,.8fr); } }
+.foot p{ margin:0 0 8px; max-width:58ch; }
+.foot a{ color: var(--ink-2); }
+.foot-top{ display:flex; gap:12px; align-items:center; }
+
+/* ---------- toast ---------- */
+.toast{
+  position: fixed; left: 50%; bottom: 24px; z-index: 200;
+  transform: translate(-50%, 16px); opacity:0; pointer-events:none;
+  background: var(--ink); color: var(--paper);
+  padding: 10px 16px; border-radius:3px;
+  font: .82rem/1.4 var(--sans); max-width: calc(100vw - 32px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.toast.is-on{ opacity:1; transform: translate(-50%, 0); }
+
+/* ---------- misc ---------- */
+.small{ font-size:.84rem; color:var(--ink-3); }
+.divider{ height:1px; background:var(--rule-strong); margin: var(--sp-5) 0; }
+ul.plain{ padding-left:1.2em; margin: var(--sp-3) 0; }
+ul.plain li{ margin-bottom:.45em; color:var(--ink-2); }
+ul.plain li::marker{ color: var(--accent); }
+.pull{
+  font-family: var(--serif); font-size: clamp(1.3rem,2.6vw,1.7rem); line-height:1.42;
+  letter-spacing:-.01em; max-width: 34ch; color:var(--ink);
+  border-left:3px solid var(--accent); padding-left: var(--sp-4); margin: var(--sp-5) 0;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+
+@media print{
+  .rail,.readbar,.viz-controls,.hero-jump,.toast{ display:none !important; }
+  .shell{ display:block; }
+  body{ font-size:10.5pt; }
+  .sec{ break-inside:avoid; }
+  .code-shell{ border:1px solid #999; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#s1">Lewati ke isi modul</a>
+
+<div class="readbar" aria-hidden="true"><i id="readbar"></i></div>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-top">
+      <p class="rail-title">Rekursi <span>Basic Programming &amp; Algoritma<br><b>Modul 13</b></span></p>
+    </div>
+    <nav class="rail-nav" id="railnav" aria-label="Isi modul">
+      <a href="#s1"><span class="n">01</span><span>Boneka Rusia</span></a>
+      <a href="#s2"><span class="n">02</span><span>Tiga syarat</span></a>
+      <a href="#s3"><span class="n">03</span><span>Call stack</span></a>
+      <a href="#s4"><span class="n">04</span><span>Kode</span></a>
+      <a href="#s5"><span class="n">05</span><span>Contoh program</span></a>
+      <a href="#s6"><span class="n">06</span><span>Rekursif vs loop</span></a>
+      <a href="#s7"><span class="n">07</span><span>Latihan</span></a>
+    </nav>
+    <p class="rail-foot">Modul pengantar untuk semester 1<br>Basic Programming &amp; Algoritma</p>
+  </aside>
+
+  <div class="page">
+    <div class="wrap">
+      <noscript>
+        <div class="note"><span class="tag">Catatan</span><p>Contoh kode dan visualisasi di modul ini memerlukan JavaScript. Aktifkan JavaScript di browser untuk melihat bagian tersebut.</p></div>
+      </noscript>
+
+      <header class="hero" id="top">
+        <div class="hero-copy">
+          <p class="meta">Basic Programming &amp; Algoritma <span>·</span> Semester 1 <span>·</span> Modul 13</p>
+          <h1>Rekursi<em>fungsi yang memanggil dirinya sendiri</em></h1>
+          <p class="lead">Kalau kamu baru pertama kali mendengar istilah ini, wajar kalau terasa aneh. Kenapa fungsi mau memanggil dirinya sendiri? Jawabannya: karena banyak masalah di dunia nyata bentuknya berulang, seperti boneka Rusia yang berisi boneka yang lebih kecil.</p>
+          <div class="hero-facts">
+            <span><b>7</b>bagian</span>
+            <span><b>1</b>visualisasi</span>
+            <span><b>5</b>soal latihan</span>
+            <span><b>PHP</b>contoh kode</span>
+          </div>
+          <a class="hero-jump" href="#s1">Mulai dari boneka Rusia</a>
+        </div>
+        <div class="hero-visual">
+          <div class="nest" id="nest" aria-hidden="true"></div>
+          <p class="nest-cap">Setiap kotak berisi versi dirinya yang lebih kecil. Kotak paling kecil tidak bisa dibuka lagi, itulah kasus dasar.</p>
+        </div>
+      </header>
+
+      <!-- 01 -->
+      <section class="sec" id="s1">
+        <div class="sec-num" aria-hidden="true">01</div>
+        <div class="sec-body">
+          <h2>Kenapa sebuah fungsi mau memanggil dirinya sendiri?</h2>
+          <div class="prose">
+            <p>Bayangkan kamu diberi satu boneka Rusia. Kamu ingin tahu ada berapa boneka di dalamnya. Cara berpikirmu kira-kira begini:</p>
+            <p class="pull">"Ada satu boneka. Sisanya adalah masalah yang sama persis: menghitung boneka di dalam boneka yang lebih kecil."</p>
+            <p>Kamu mengulangi pikiran itu: buka satu boneka, temukan boneka yang lebih kecil, lalu hadapi masalah yang bentuknya sama. Kamu berhenti ketika menemukan boneka mungil yang tidak bisa dibuka. Jawaban akhirnya adalah jumlah semua boneka yang kamu buka.</p>
+            <p>Itulah rekursi. Fungsi tidak menyelesaikan seluruh masalah sekaligus. Ia menyelesaikan satu bagian kecil, lalu meminta <strong>versi dirinya sendiri</strong> menyelesaikan bagian yang lebih kecil. Hasil dari versi kecil itu dipakai untuk menyusun jawaban akhir.</p>
+
+            <div class="def">
+              <span class="tag">Definisi</span>
+              <p>Rekursi adalah teknik di mana sebuah fungsi memanggil dirinya sendiri dengan versi masalah yang lebih kecil, sampai mencapai kasus dasar yang bisa dijawab langsung.</p>
+            </div>
+
+            <p>Ada satu analogi lain yang lebih dekat dengan cara komputer bekerja, yaitu <strong>turun tangga</strong>.</p>
+            <p>Setiap panggilan fungsi adalah satu langkah turun. Kamu terus turun sampai menyentuh lantai dasar, yaitu kasus dasar. Setelah itu kamu naik lagi, dan di setiap anak tangga kamu membawa hasil dari anak tangga di bawahmu. Karena itu rekursi selalu punya dua fase: <strong>turun</strong> (memanggil) dan <strong>naik</strong> (menggabungkan hasil).</p>
+
+            <h3>Di mana pola ini muncul?</h3>
+            <ul class="plain">
+              <li><strong>Folder di komputer.</strong> Folder bisa berisi folder, yang berisi folder lagi. Saat mencari satu file, komputer menelusuri dengan pola yang sama di setiap tingkat.</li>
+              <li><strong>Silsilah keluarga.</strong> Orang tua punya orang tua, yang juga punya orang tua, terus ke atas.</li>
+              <li><strong>Menu aplikasi.</strong> Menu punya submenu, submenu punya sub-submenu.</li>
+              <li><strong>File <code>peminjamanProses.php</code>.</strong> Ada daftar buku, setiap buku punya daftar anak buku. Mencari satu buku dilakukan dengan pola yang sama di setiap buku.</li>
+            </ul>
+
+            <div class="warn">
+              <span class="tag">Awas</span>
+              <p>Cermin yang saling berhadapan menghasilkan gambar yang terus berulang tanpa ujung, karena tidak ada yang menghentikan pantulan. Fungsi rekursif tanpa kasus dasar berperilaku seperti itu. Ia akan terus memanggil dirinya sendiri sampai memori komputer habis.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="sec" id="s2">
+        <div class="sec-num" aria-hidden="true">02</div>
+        <div class="sec-body">
+          <h2>Tiga syarat yang tidak boleh hilang</h2>
+          <div class="prose">
+            <p>Fungsi rekursif yang benar selalu punya tiga bagian. Kalau salah satu hilang, programnya rusak. Ini urutan yang paling aman untuk diingat:</p>
+
+            <ol class="spec">
+              <li>
+                <span class="num">1</span>
+                <div>
+                  <h4>Kasus dasar (base case)</h4>
+                  <p>Pertanyaan yang bisa dijawab tanpa memanggil diri sendiri. Pada faktorial, kasus dasarnya <code>0! = 1</code>. Tanpa bagian ini, fungsi tidak tahu kapan harus berhenti.</p>
+                </div>
+              </li>
+              <li>
+                <span class="num">2</span>
+                <div>
+                  <h4>Langkah rekursif (recursive case)</h4>
+                  <p>Memanggil diri sendiri dengan masalah yang lebih kecil. Pada faktorial, <code>faktorial($n - 1)</code> berarti "minta versi kecilku menghitung sisanya".</p>
+                </div>
+              </li>
+              <li>
+                <span class="num">3</span>
+                <div>
+                  <h4>Jaminan mengecil (progress)</h4>
+                  <p>Setiap panggilan harus benar-benar bergerak menuju kasus dasar. Kalau <code>$n</code> tidak berubah, kamu bukan menyelesaikan masalah, hanya menundanya selamanya.</p>
+                </div>
+              </li>
+            </ol>
+
+            <p>Perhatikan bentuk ringkas dari <code>faktorial.php</code>. Dua bagian pentingnya sudah ditandai:</p>
+
+            <figure class="code-shell" data-name="anatomi">
+              <figcaption class="code-bar">
+                <span class="code-file"><b>anatomi</b> · bentuk ringkas faktorial.php</span>
+                <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+              </figcaption>
+              <div class="code-body" data-code="anatomi"></div>
+            </figure>
+
+            <p>Kenapa <code>$n - 1</code> penting? Karena <code>5!</code> bergantung pada <code>4!</code>, <code>4!</code> bergantung pada <code>3!</code>, dan seterusnya. Setiap panggilan membuat angkanya lebih dekat ke <code>0</code>, tempat fungsi berhenti.</p>
+
+            <h3>Perjalanan faktorial(5) kalau ditulis manual</h3>
+            <p>Sebelum melihat animasinya, coba ikuti dulu baris per baris. Setiap baris adalah satu panggilan fungsi:</p>
+
+            <ol class="ladder">
+              <li style="--d:0"><span class="call">faktorial(5)</span> <span class="eq">= 5 × faktorial(4)</span></li>
+              <li style="--d:1"><span class="call">faktorial(4)</span> <span class="eq">= 4 × faktorial(3)</span></li>
+              <li style="--d:2"><span class="call">faktorial(3)</span> <span class="eq">= 3 × faktorial(2)</span></li>
+              <li style="--d:3"><span class="call">faktorial(2)</span> <span class="eq">= 2 × faktorial(1)</span></li>
+              <li style="--d:4"><span class="call">faktorial(1)</span> <span class="eq">= 1 × faktorial(0)</span></li>
+              <li class="is-base" style="--d:5"><span class="call">faktorial(0)</span> <span class="eq">= 1  ← kasus dasar, berhenti di sini</span></li>
+              <li class="is-final" style="--d:0"><span class="call">hasil</span> <span class="eq">= 5 × 4 × 3 × 2 × 1 × 1 = 120</span></li>
+            </ol>
+
+            <p>Bagian yang sering terlewat: perkaliannya tidak dihitung saat turun. Komputer baru bisa menghitung <code>5 × ...</code> setelah <code>faktorial(4)</code> selesai. Urutannya terbalik: yang selesai duluan adalah panggilan paling dalam.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="sec" id="s3">
+        <div class="sec-num" aria-hidden="true">03</div>
+        <div class="sec-body">
+          <h2>Ikuti satu panggilan dari atas ke bawah</h2>
+          <div class="sec-lead prose">
+            <p>Teori di atas lebih mudah dipahami kalau kamu melihat langsung tumpukan panggilannya. Pilih nilai <code>n</code>, lalu tekan <strong>Langkah berikutnya</strong> satu per satu.</p>
+          </div>
+
+          <div class="viz" id="viz">
+            <div class="viz-head">
+              <div class="viz-title">faktorial(n)</div>
+              <div class="viz-controls">
+                <div class="seg" id="viz-n" role="group" aria-label="Pilih nilai n">
+                  <button type="button" data-n="3">3</button>
+                  <button type="button" data-n="4" class="is-on">4</button>
+                  <button type="button" data-n="5">5</button>
+                  <button type="button" data-n="6">6</button>
+                </div>
+                <button type="button" class="btn" id="viz-prev" disabled>Mundur</button>
+                <button type="button" class="btn primary" id="viz-next">Langkah berikutnya</button>
+                <button type="button" class="btn" id="viz-reset">Ulangi</button>
+                <button type="button" class="btn" id="viz-play" aria-pressed="false">Putar</button>
+              </div>
+            </div>
+            <div class="viz-body">
+              <div class="viz-stack" id="viz-stack" aria-label="Tumpukan panggilan fungsi">
+                <div class="stack-cap"><span>Tumpukan panggilan</span><span>baru di bawah</span></div>
+                <div id="viz-frames"></div>
+              </div>
+              <div class="viz-side">
+                <p class="viz-count" id="viz-count" aria-live="polite">Langkah 0 dari 0</p>
+                <p class="viz-msg" id="viz-msg" aria-live="polite">Tekan Langkah berikutnya untuk melihat fungsi mulai memanggil dirinya sendiri.</p>
+                <div class="viz-result" id="viz-result"></div>
+                <p class="viz-hint">Garis merah menandai panggilan yang sedang berjalan. Kotak hijau adalah nilai yang sedang naik kembali ke atas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="prose">
+            <p>Tiga hal yang perlu kamu perhatikan selama menekan tombol:</p>
+            <ul class="plain">
+              <li><strong>Tumpukan bertambah ke bawah</strong> setiap kali fungsi memanggil dirinya sendiri. Inilah yang disebut <em>call stack</em>, tumpukan panggilan.</li>
+              <li><strong>Lantai dasar tidak memanggil siapa-siapa.</strong> <code>faktorial(0)</code> langsung mengembalikan <code>1</code>. Di situlah turunnya berhenti.</li>
+              <li><strong>Perkalian baru terjadi saat naik.</strong> Setiap kotak yang menerima hasil dari anaknya langsung menghitung <code>n × hasil</code>, lalu menyerahkan jawabannya ke kotak di atasnya.</li>
+            </ul>
+            <div class="tip">
+              <span class="tag">Kalau bingung</span>
+              <p>Jangan menghafal urutan angkanya. Hafalkan arah gerakannya saja: <strong>turun untuk bertanya, naik untuk menjawab</strong>. Semua fungsi rekursif bekerja dengan pola itu.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="sec" id="s4">
+        <div class="sec-num" aria-hidden="true">04</div>
+        <div class="sec-body">
+          <h2>Contoh kode rekursif</h2>
+          <div class="sec-lead prose">
+            <p>Semua contoh di bawah diambil dari file PHP di folder <code>Latihan13</code>. Perhatikan bahwa bentuknya hampir selalu sama: satu <code>if</code> untuk berhenti, satu baris untuk memanggil diri sendiri.</p>
+          </div>
+
+          <div class="prose">
+            <h3>1. Faktorial, contoh paling dasar</h3>
+            <p>Ini fungsi rekursif pertama yang biasanya dipelajari. <code>faktorial(5)</code> artinya <code>5 × 4 × 3 × 2 × 1</code>.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>faktorial.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="faktorial"></div>
+          </figure>
+          <div class="prose">
+            <ul class="plain">
+              <li><code>if ($n == 0) return 1;</code> adalah kasus dasarnya.</li>
+              <li><code>return $n * faktorial($n - 1);</code> adalah langkah rekursifnya.</li>
+              <li>Kalau dipanggil <code>faktorial(5)</code>, fungsi ini benar-benar memanggil dirinya 5 kali sebelum mulai mengalikan.</li>
+            </ul>
+          </div>
+
+          <div class="prose">
+            <h3>2. Fibonacci, dua panggilan dalam satu baris</h3>
+            <p>Deret Fibonacci dimulai <code>0, 1, 1, 2, 3, 5, 8, 13, 21, 34</code>. Setiap angka adalah jumlah dua angka sebelumnya. Karena butuh dua angka sebelumnya, fungsi ini memanggil dirinya <strong>dua kali</strong> di setiap langkah.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>fibonaci.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="fibonaci"></div>
+          </figure>
+          <div class="prose">
+            <p>Hasil <code>fibonacci(10)</code> adalah <code>34</code>. Angka itu adalah suku ke-11 kalau dihitung mulai dari indeks 0. Perhatikan juga kasus dasarnya: <code>if ($n &lt;= 1) return $n;</code>, jadi <code>fibonacci(0)</code> mengembalikan 0 dan <code>fibonacci(1)</code> mengembalikan 1.</p>
+            <div class="warn">
+              <span class="tag">Biang kelambatan</span>
+              <p>Karena memanggil dua cabang, fungsi ini menghitung ulang hal yang sama berkali-kali. <code>fibonacci(10)</code> butuh 177 panggilan, dan <code>fibonacci(40)</code> butuh lebih dari 331 juta panggilan. Perbandingan lengkapnya ada di bagian 06.</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <h3>3. Menghitung karakter, rekursi pada teks</h3>
+            <p>Rekursi tidak hanya untuk angka. Teks juga bisa dipotong menjadi bagian yang lebih kecil.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>menghitungKata.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="kata"></div>
+          </figure>
+          <div class="prose">
+            <p><code>substr($s, 1)</code> membuang huruf pertama. Jadi <code>"Hello"</code> menjadi <code>"ello"</code>, lalu <code>"llo"</code>, <code>"lo"</code>, <code>"o"</code>. Begitu panjangnya 1, fungsi berhenti. Jumlah <code>1 + 1 + 1 + 1 + 1</code> itulah panjang katanya.</p>
+            <p>Perhatikan baris komentar <code>// echo substr(...)</code> di file aslinya. Itu cara yang bagus untuk melihat perjalanan fungsi: buka komentarnya, jalankan, lalu baca urutan teks yang tercetak.</p>
+            <div class="tip">
+              <span class="tag">Kembangkan sendiri</span>
+              <p>Kalau input fungsinya string kosong, panjangnya 0 dan kondisi <code>strlen($s) == 1</code> tidak pernah terpenuhi, sehingga fungsi tidak pernah berhenti. Untuk latihan, coba ubah kondisinya menjadi <code>strlen($s) &lt;= 1</code> supaya input kosong juga aman.</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <h3>4. Menghitung digit, rekursi pada angka</h3>
+            <p>Bentuknya sama seperti menghitung karakter, tetapi satuannya bukan huruf, melainkan pembagian angka.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>menghitungAngka.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="angka"></div>
+          </figure>
+          <div class="prose">
+            <p>Misalnya <code>12345</code>. Setiap panggilan membuang satu digit dari belakang, sampai angkanya kurang dari 10 dan tinggal satu digit. Hasilnya 5.</p>
+            <p>Ada satu hal yang sebaiknya diperbaiki: <code>$n / 10</code> di PHP menghasilkan bilangan desimal, bukan bilangan bulat. Untuk <code>12345</code> hasilnya kebetulan benar, tetapi lebih aman memakai <code>intdiv($n, 10)</code>.</p>
+          </div>
+
+          <div class="prose">
+            <h3>5. Peminjaman buku, rekursi pada struktur pohon</h3>
+            <p>Ini contoh paling nyata di folder ini. Datanya bukan angka atau teks, tetapi kumpulan buku yang saling terhubung: satu buku bisa punya anak buku, anaknya punya anak lagi. Struktur seperti ini disebut pohon.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>peminjamanProses.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="peminjaman"></div>
+          </figure>
+          <div class="prose">
+            <p>Fungsi <code>cariBuku</code> bekerja dalam dua langkah:</p>
+            <ul class="plain">
+              <li>Kalau judul di buku ini cocok, kembalikan buku ini. Ini kasus dasarnya.</li>
+              <li>Kalau tidak cocok, tanya setiap anak buku dengan fungsi yang sama. Kalau salah satu anak menemukannya, hasil itu diteruskan ke atas.</li>
+            </ul>
+            <p>Di file aslinya, struktur pohonnya dibuat seperti ini: Buku A punya anak Buku B, dan Buku B punya anak Buku C. Kalau kamu mencari "Buku C", pencarian berjalan A, lalu B, lalu C.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="sec" id="s5">
+        <div class="sec-num" aria-hidden="true">05</div>
+        <div class="sec-body">
+          <h2>Tiga contoh program rekursif sederhana</h2>
+          <div class="sec-lead prose">
+            <p>Ketiga program berikut memakai pola yang sama seperti contoh sebelumnya: satu <code>if</code> untuk berhenti, satu baris untuk memanggil diri sendiri. Semuanya program PHP biasa tanpa tampilan, jadi bisa langsung dijalankan dan hasilnya dibaca di layar.</p>
+          </div>
+
+          <div class="prose">
+            <h3>1. Menghitung pangkat</h3>
+            <p><code>pangkat(2, 5)</code> artinya angka 2 dikalikan dirinya sendiri sebanyak 5 kali. Karena <code>2<sup>5</sup> = 2 × 2<sup>4</sup></code>, masalahnya bisa diperkecil satu tingkat di setiap panggilan.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>pangkat.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="pangkat"></div>
+          </figure>
+          <div class="prose">
+            <ul class="plain">
+              <li><strong>Kasus dasar:</strong> <code>$eksponen == 0</code> mengembalikan 1. Angka berapa pun kalau dipangkatkan 0 hasilnya 1.</li>
+              <li><strong>Langkah rekursif:</strong> <code>pangkat($basis, $eksponen - 1)</code>. Eksponen berkurang satu setiap kali, jadi pasti sampai ke 0.</li>
+              <li><strong>Hasil:</strong> <code>pangkat(2, 5)</code> menghasilkan <code>2 × 2 × 2 × 2 × 2 × 1 = 32</code>.</li>
+            </ul>
+          </div>
+
+          <div class="prose">
+            <h3>2. Membalik kata</h3>
+            <p>Rekursi tidak hanya untuk angka. Idenya: ambil huruf pertama, lalu minta rekursi membalik sisa katanya. Huruf pertama tadi baru ditempel di bagian paling akhir.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>balikKata.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="balik"></div>
+          </figure>
+          <div class="prose">
+            <ul class="plain">
+              <li><strong>Kasus dasar:</strong> <code>strlen($kata) &lt;= 1</code>. Kata yang tinggal satu huruf (atau kosong) tidak perlu dibalik lagi.</li>
+              <li><strong>Langkah rekursif:</strong> <code>balikKata(substr($kata, 1))</code> membalik semua huruf kecuali huruf pertama.</li>
+              <li><strong>Menggabungkan:</strong> <code>substr($kata, 0, 1)</code> adalah huruf pertama yang tadi disisihkan, dan dia ditempel di paling belakang.</li>
+              <li><strong>Hasil:</strong> <code>"KAMPUS"</code> menjadi <code>"SUPMAK"</code>.</li>
+            </ul>
+            <div class="tip">
+              <span class="tag">Kenapa &lt;= 1, bukan == 1</span>
+              <p>Supaya input kosong juga langsung berhenti. Kalau memakai <code>== 1</code>, kata kosong punya panjang 0, kondisi berhenti tidak pernah terpenuhi, dan fungsi memanggil dirinya sendiri tanpa akhir.</p>
+            </div>
+          </div>
+
+          <div class="prose">
+            <h3>3. Menjumlah angka 1 sampai n</h3>
+            <p>Contoh terakhir menghitung <code>1 + 2 + 3 + ... + n</code>. Setiap panggilan menambahkan satu angka, lalu meminta rekursi menjumlah sisanya.</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>jumlahSampai.php</b></span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="deret"></div>
+          </figure>
+          <div class="prose">
+            <ul class="plain">
+              <li><strong>Kasus dasar:</strong> <code>$n == 0</code> mengembalikan 0, karena tidak ada angka yang perlu dijumlahkan lagi.</li>
+              <li><strong>Langkah rekursif:</strong> <code>jumlahSampai($n - 1)</code> menghitung jumlah angka 1 sampai n-1.</li>
+              <li><strong>Hasil:</strong> <code>jumlahSampai(10)</code> menghasilkan 55.</li>
+            </ul>
+            <div class="note">
+              <span class="tag">Cara menjalankan</span>
+              <p>Simpan sebagai file <code>.php</code> di folder htdocs, lalu buka lewat browser. Kalau memakai terminal, cukup jalankan <code>php pangkat.php</code> dari folder yang sama.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="sec" id="s6">
+        <div class="sec-num" aria-hidden="true">06</div>
+        <div class="sec-body">
+          <h2>Rekursif atau perulangan</h2>
+          <div class="prose">
+            <p>Analogi yang paling gampang: rekursi itu seperti <strong>turun tangga satu langkah demi satu langkah</strong>, sedangkan perulangan itu seperti <strong>lift yang menghitung lantai</strong>. Dua-duanya bisa sampai ke tujuan. Bedanya ada di cara dan biayanya.</p>
+          </div>
+
+          <div class="tbl-wrap">
+            <table>
+              <caption>Perbandingan untuk kasus yang sama</caption>
+              <thead><tr><th></th><th>Rekursif</th><th>Perulangan</th></tr></thead>
+              <tbody>
+                <tr><th>Cara kerja</th><td>fungsi memanggil dirinya sendiri</td><td><code>for</code> atau <code>while</code> mengulang langkah</td></tr>
+                <tr><th>Memori</th><td class="no">satu catatan panggilan per tingkat</td><td class="yes">cukup beberapa variabel</td></tr>
+                <tr><th>Kecepatan</th><td>cepat kalau tidak ada cabang berulang</td><td>umumnya lebih cepat dan stabil</td></tr>
+                <tr><th>Keterbacaan</th><td class="yes">dekat dengan rumus matematika</td><td>perlu logika tambahan</td></tr>
+                <tr><th>Risiko utama</th><td class="no">memori habis kalau terlalu dalam</td><td>loop tak berhenti kalau kondisi salah</td></tr>
+                <tr><th>Paling cocok</th><td>pohon, folder, silsilah, pencarian bertingkat</td><td>deret angka, hitungan sederhana, data panjang</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="prose">
+            <h3>Versi perulangan dari faktorial</h3>
+            <p>Hasilnya sama persis, tetapi tidak ada tumpukan panggilan yang perlu dijaga:</p>
+          </div>
+          <figure class="code-shell">
+            <figcaption class="code-bar">
+              <span class="code-file"><b>contoh</b> · faktorial versi perulangan</span>
+              <span class="code-meta"><span class="code-count"></span><span class="ro">read-only</span></span>
+            </figcaption>
+            <div class="code-body" data-code="loop"></div>
+          </figure>
+
+          <div class="prose">
+            <h3>Cara memilih dengan cepat</h3>
+            <ul class="plain">
+              <li>Datanya berbentuk <strong>pohon atau bertingkat</strong> (folder, menu, silsilah, peminjaman buku)? Rekursif hampir selalu paling mudah ditulis.</li>
+              <li>Datanya <strong>berderet dan sederhana</strong> (faktorial, jumlah, pencarian linear)? Perulangan lebih aman.</li>
+              <li>Ada <strong>submasalah yang sama dihitung berulang</strong> (Fibonacci)? Perulangan, atau rekursif dengan memoization.</li>
+              <li>Kedalamannya <strong>tidak diketahui dan bisa sangat besar</strong>? Hindari rekursi, karena setiap tingkat memakai memori.</li>
+            </ul>
+            <div class="note">
+              <span class="tag">Sebelum lanjut</span>
+              <p>Pastikan kamu bisa menjelaskan tiga hal untuk setiap fungsi yang kamu tulis: <strong>kasus dasar</strong>, <strong>langkah rekursif</strong>, dan <strong>mengapa inputnya mengecil</strong>. Kalau ketiganya bisa kamu jawab, kamu sudah memahami rekursi, bukan sekadar menyalin kode.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="sec" id="s7">
+        <div class="sec-num" aria-hidden="true">07</div>
+        <div class="sec-body">
+          <h2>Uji pemahaman</h2>
+          <div class="sec-lead prose">
+            <p>Jawab lima soal berikut. Umpan balik muncul langsung setelah kamu memilih, jadi kamu bisa langsung tahu alasannya.</p>
+          </div>
+
+          <div class="quiz">
+            <fieldset class="q" data-answer="b" data-explain="Tanpa kasus dasar, fungsi tidak punya alasan untuk berhenti. Ia terus memanggil dirinya sendiri sampai memori atau waktu eksekusi habis.">
+              <legend><span class="q-num">01</span> Apa yang terjadi kalau fungsi rekursif tidak punya kasus dasar?</legend>
+              <div class="q-opts">
+                <label data-value="a"><input type="radio" name="q1" value="a"><span>PHP otomatis menambahkan kasus dasar</span></label>
+                <label data-value="b"><input type="radio" name="q1" value="b"><span>Fungsi terus memanggil dirinya sendiri sampai memori habis</span></label>
+                <label data-value="c"><input type="radio" name="q1" value="c"><span>Fungsi mengembalikan nilai 0</span></label>
+              </div>
+              <p class="q-feedback" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset class="q" data-answer="c" data-explain="Pada faktorial, 0! didefinisikan sebagai 1. Itu satu-satunya nilai yang tidak perlu dihitung dengan memanggil fungsi lagi.">
+              <legend><span class="q-num">02</span> Di dalam faktorial.php, panggilan mana yang menjadi kasus dasar?</legend>
+              <div class="q-opts">
+                <label data-value="a"><input type="radio" name="q2" value="a"><span>faktorial(5)</span></label>
+                <label data-value="b"><input type="radio" name="q2" value="b"><span>faktorial(1)</span></label>
+                <label data-value="c"><input type="radio" name="q2" value="c"><span>faktorial(0)</span></label>
+              </div>
+              <p class="q-feedback" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset class="q" data-answer="a" data-explain="strlen dari string kosong adalah 0, bukan 1, sehingga kondisi berhenti tidak pernah terpenuhi. substr pada string kosong juga tetap kosong, jadi inputnya tidak pernah mengecil.">
+              <legend><span class="q-num">03</span> Fungsi jumlahKarakter memakai kasus dasar strlen($s) == 1. Apa yang terjadi kalau dipanggil dengan string kosong?</legend>
+              <div class="q-opts">
+                <label data-value="a"><input type="radio" name="q3" value="a"><span>Tidak pernah berhenti, karena inputnya tidak mengecil</span></label>
+                <label data-value="b"><input type="radio" name="q3" value="b"><span>Langsung mengembalikan 0</span></label>
+                <label data-value="c"><input type="radio" name="q3" value="c"><span>Mengembalikan 1</span></label>
+              </div>
+              <p class="q-feedback" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset class="q" data-answer="b" data-explain="Setiap panggilan bercabang dua, dan cabang yang sama dihitung ulang. Untuk n yang besar, jumlah panggilannya tumbuh sangat cepat sampai tidak praktis.">
+              <legend><span class="q-num">04</span> Untuk kasus mana perulangan biasanya lebih tepat daripada rekursi?</legend>
+              <div class="q-opts">
+                <label data-value="a"><input type="radio" name="q4" value="a"><span>Mencari buku di struktur pohon peminjaman</span></label>
+                <label data-value="b"><input type="radio" name="q4" value="b"><span>Menghitung fibonacci(40) dengan fungsi di fibonaci.php</span></label>
+                <label data-value="c"><input type="radio" name="q4" value="c"><span>Menelusuri folder yang berisi folder</span></label>
+              </div>
+              <p class="q-feedback" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset class="q" data-answer="c" data-explain="substr($s, 1) membuang huruf pertama, sehingga masalahnya mengecil satu huruf setiap panggilan. Tambahan 1 menghitung huruf yang baru dibuang.">
+              <legend><span class="q-num">05</span> Apa peran substr($s, 1) pada jumlahKarakter?</legend>
+              <div class="q-opts">
+                <label data-value="a"><input type="radio" name="q5" value="a"><span>Mengambil huruf pertama dari kata</span></label>
+                <label data-value="b"><input type="radio" name="q5" value="b"><span>Membalik urutan kata</span></label>
+                <label data-value="c"><input type="radio" name="q5" value="c"><span>Membuang huruf pertama supaya masalahnya mengecil</span></label>
+              </div>
+              <p class="q-feedback" aria-live="polite"></p>
+            </fieldset>
+          </div>
+
+          <div class="prose">
+            <h3>Tantangan tulis kode</h3>
+            <p>Kerjakan di file baru, jangan menimpa file praktikum yang sudah ada.</p>
+            <ol class="tasks">
+              <li>
+                <span class="n">01</span>
+                <div>
+                  <h4>Perbaiki jumlahDigit</h4>
+                  <p>Gunakan <code>intdiv</code> dan tangani angka negatif. Uji dengan 12345, 0, dan -12.</p>
+                </div>
+              </li>
+              <li>
+                <span class="n">02</span>
+                <div>
+                  <h4>Buat pangkat($basis, $eksponen)</h4>
+                  <p>Contoh: <code>pangkat(2, 3)</code> menghasilkan 8. Petunjuk: <code>2^3 = 2 × 2^2</code>, dan <code>2^0 = 1</code>. Tulis kasus dasarnya lebih dulu.</p>
+                </div>
+              </li>
+              <li>
+                <span class="n">03</span>
+                <div>
+                  <h4>Buat balikKata($kata)</h4>
+                  <p><code>"koding"</code> menjadi <code>"gnidok"</code>. Petunjuk: ambil huruf terakhir, lalu minta rekursi membalik sisa katanya.</p>
+                </div>
+              </li>
+              <li>
+                <span class="n">04</span>
+                <div>
+                  <h4>Bandingkan dua Fibonacci</h4>
+                  <p>Buat versi perulangan dari Fibonacci, lalu jalankan versi rekursif dan versi perulangan untuk n = 30. Catat selisih waktunya. Selisih itu memperlihatkan kenapa perulangan lebih tepat untuk deret seperti ini.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="check">
+              <span class="tag">Sebelum menutup laptop</span>
+              <ul>
+                <li><label><input type="checkbox"><span>Aku bisa menyebutkan kasus dasar dari setiap fungsi rekursif yang aku tulis.</span></label></li>
+                <li><label><input type="checkbox"><span>Aku bisa menjelaskan mengapa input fungsi harus mengecil.</span></label></li>
+                <li><label><input type="checkbox"><span>Aku sudah menguji input 0, string kosong, dan angka negatif.</span></label></li>
+                <li><label><input type="checkbox"><span>Aku tahu kapan memilih perulangan daripada rekursi.</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div>
+          <p><strong>Tentang modul ini.</strong> Contoh kode diambil dari file PHP di folder <code>Latihan13</code>: <code>faktorial.php</code>, <code>fibonaci.php</code>, <code>menghitungKata.php</code>, <code>menghitungAngka.php</code>, dan <code>peminjamanProses.php</code>. Materi pengantar mengikuti dokumen <em>Konsep Rekursif</em>.</p>
+          <p>Kode di halaman ini sengaja tidak bisa disalin dan klik kanan dinonaktifkan, supaya tidak ada yang tergoda menyalin tanpa membaca. Ini penghalang ringan, bukan pengamanan. File PHP aslinya tetap ada di folder dan bisa dibuka lewat editor.</p>
+        </div>
+        <div class="foot-top">
+          <a href="#top">Kembali ke atas</a>
+          <span aria-hidden="true">·</span>
+          <span>Basic Programming &amp; Algoritma, semester 1</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- toast ---------- */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  var lastToast = 0;
+  function toast(msg){
+    var now = Date.now();
+    if (now - lastToast < 1200) return;
+    lastToast = now;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("is-on"); }, 2200);
+  }
+
+  /* ---------- klik kanan & copy ---------- */
+  document.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    toast("Klik kanan dinonaktifkan di modul ini.");
+  }, true);
+
+  document.addEventListener("copy", function(e){
+    var sel = document.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    var node = sel.anchorNode;
+    var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    if (el && el.closest && el.closest(".code-shell")){
+      e.preventDefault();
+      toast("Kode di modul ini tidak bisa disalin.");
+    }
+  });
+
+  document.addEventListener("dragstart", function(e){
+    if (e.target && e.target.closest && e.target.closest(".code-shell")) e.preventDefault();
+  });
+
+  /* ---------- hero nest ---------- */
+  var nest = document.getElementById("nest");
+  if (nest){
+    var parent = nest;
+    for (var i = 0; i < 7; i++){
+      var f = document.createElement("div");
+      f.className = "nest-frame";
+      f.style.setProperty("--i", i);
+      parent.appendChild(f);
+      parent = f;
+    }
+    var core = document.createElement("div");
+    core.className = "nest-core";
+    parent.appendChild(core);
+  }
+
+  /* ---------- syntax highlighting ---------- */
+  var KEYWORDS = new Set(["function","return","if","else","elseif","foreach","as","new","class","public","private","protected","echo","print","true","false","null","array","while","for","switch","case","break","continue","and","or","not","isset","empty","abs","intdiv","strlen","substr","is_numeric","is_string","require","include","global","static","const","var","try","catch","finally","throw","extends","implements","interface","namespace","use","instanceof","clone","die","exit"]);
+  var SNIPPETS = {
+    anatomi: `function faktorial($n) {
+    if ($n == 0) {                     // kasus dasar
+        return 1;                       // berhenti, tanpa memanggil siapa-siapa
+    }
+
+    return $n * faktorial($n - 1);      // langkah rekursif: n mengecil
+}`,
+    faktorial: `<?php
+function faktorial($n) {
+    if ($n == 0) {
+        return 1;
+    } else {
+        return $n * faktorial($n - 1);
+    }
+}
+
+echo faktorial(5);  // Output: 120
+?>`,
+    fibonaci: `<?php
+function fibonacci($n) {
+    if ($n <= 1) {
+        return $n;
+    } else {
+        return fibonacci($n - 1) + fibonacci($n - 2);
+    }
+}
+
+echo fibonacci(10);  // Output: 34
+?>`,
+    kata: `<?php
+function jumlahKarakter($s) {
+    if (strlen($s) == 1) {
+        return 1;
+    } else {
+        // echo substr($s, 1)."<br>";
+        return 1 + jumlahKarakter(substr($s, 1));
+    }
+}
+
+echo jumlahKarakter("Hello");  // Output: 5
+?>`,
+    angka: `<?php
+function jumlahDigit($n) {
+    if ($n < 10) {
+        return 1;
+    } else {
+        return 1 + jumlahDigit($n / 10);
+    }
+}
+
+echo jumlahDigit(12345);  // Output: 5
+?>`,
+    peminjaman: `<?php
+class Buku {
+    public $judul;
+    public $anak;
+
+    public function __construct($judul) {
+        $this->judul = $judul;
+        $this->anak = [];
+    }
+
+    public function tambahAnak($buku) {
+        $this->anak[] = $buku;
+    }
+
+    public function cariBuku($judul, $daftarBuku) {
+        if ($this->judul == $judul) {
+            return $this;
+        } else {
+            foreach ($this->anak as $anak) {
+                $hasil = $anak->cariBuku($judul, $daftarBuku);
+                if ($hasil) {
+                    return $hasil;
+                }
+            }
+            return null;
+        }
+    }
+}
+
+$buku = new Buku("Buku A");
+$buku->tambahAnak(new Buku("Buku B"));
+$buku->anak[0]->tambahAnak(new Buku("Buku C"));
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $nama = $_POST['nama'];
+    $judul_buku = $_POST['judul'];
+
+    $buku_ditemukan = $buku->cariBuku($judul_buku, $buku);
+
+    if ($buku_ditemukan) {
+        echo "Buku '$buku_ditemukan->judul' telah dipinjam oleh $nama.";
+    } else {
+        echo "Buku tidak ditemukan.";
+    }
+}
+?>`,
+    bahasa: `<?php
+function angka_ke_bahasa($angka) {
+    $angka = (int)$angka;
+    $angka_array = array(
+        1 => "satu",
+        100 => "seratus",
+        1000 => "seribu",
+        1000000 => "sejuta"
+    );
+
+    foreach ($angka_array as $nilai => $nama) {
+        if ($angka >= $nilai) {
+            $sisa = $angka % $nilai;
+            $hasil = ($sisa > 0 ? $sisa : '')." ".angka_ke_bahasa($angka - $nilai);
+            return $hasil;
+        }
+    }
+
+    return "angka tidak diketahui";
+}
+
+echo angka_ke_bahasa(12839547);
+?>`,
+    bahasafix: `// Ambil satuan TERBESAR yang masih muat, bukan yang terkecil.
+// array_reverse dengan argumen kedua true menjaga urutan kuncinya.
+foreach (array_reverse($angka_array, true) as $nilai => $nama) {
+    if ($angka >= $nilai) {
+        $sisa = $angka - $nilai;
+        return $nama . ($sisa > 0 ? " " . angka_ke_bahasa($sisa) : "");
+    }
+}
+return "nol";`,
+    digit: `<?php
+function hitungDigitRekursif($input) {
+    if (is_numeric($input)) {
+        return strlen((string)$input);
+    } elseif (is_string($input)) {
+        return strlen($input);
+    } else {
+        return "Input tidak valid";
+    }
+}
+?>`,
+    pangkat: `<?php
+function pangkat($basis, $eksponen) {
+    if ($eksponen == 0) {
+        return 1;                                  // kasus dasar
+    } else {
+        return $basis * pangkat($basis, $eksponen - 1);
+    }
+}
+
+echo pangkat(2, 5);  // Output: 32
+?>`,
+    balik: `<?php
+function balikKata($kata) {
+    if (strlen($kata) <= 1) {
+        return $kata;                              // kasus dasar
+    } else {
+        return balikKata(substr($kata, 1)) . substr($kata, 0, 1);
+    }
+}
+
+echo balikKata("KAMPUS");  // Output: SUPMAK
+?>`,
+    deret: `<?php
+function jumlahSampai($n) {
+    if ($n == 0) {
+        return 0;                                  // kasus dasar
+    } else {
+        return $n + jumlahSampai($n - 1);
+    }
+}
+
+echo jumlahSampai(10);  // Output: 55
+?>`,
+    loop: `function faktorialLoop($n) {
+    $hasil = 1;
+
+    for ($i = 2; $i <= $n; $i++) {
+        $hasil = $hasil * $i;
+    }
+
+    return $hasil;
+}`
+  };
+
+  function tokenizePHP(src){
+    var tokens = [];
+    var i = 0;
+    var n = src.length;
+    while (i < n){
+      var c = src[i];
+      var rest = src.slice(i);
+      if (c === "/" && src[i + 1] === "/"){
+        var e1 = src.indexOf("\n", i);
+        var j1 = e1 === -1 ? n : e1;
+        tokens.push({type:"com", text: src.slice(i, j1)});
+        i = j1; continue;
+      }
+      if (c === "#"){
+        var e2 = src.indexOf("\n", i);
+        var j2 = e2 === -1 ? n : e2;
+        tokens.push({type:"com", text: src.slice(i, j2)});
+        i = j2; continue;
+      }
+      if (c === "/" && src[i + 1] === "*"){
+        var e3 = src.indexOf("*/", i + 2);
+        var j3 = e3 === -1 ? n : e3 + 2;
+        tokens.push({type:"com", text: src.slice(i, j3)});
+        i = j3; continue;
+      }
+      if (c === "'" || c === '"'){
+        var q = c;
+        var k = i + 1;
+        while (k < n){
+          if (src[k] === "\\"){ k += 2; continue; }
+          if (src[k] === q){ k++; break; }
+          k++;
+        }
+        tokens.push({type:"str", text: src.slice(i, k)});
+        i = k; continue;
+      }
+      if (c === "$" && /[A-Za-z_]/.test(src[i + 1] || "")){
+        var v = i + 1;
+        while (v < n && /[A-Za-z0-9_]/.test(src[v])) v++;
+        tokens.push({type:"var", text: src.slice(i, v)});
+        i = v; continue;
+      }
+      if (/[0-9]/.test(c)){
+        var d = i;
+        while (d < n && /[0-9._]/.test(src[d])) d++;
+        tokens.push({type:"num", text: src.slice(i, d)});
+        i = d; continue;
+      }
+      if (/[A-Za-z_]/.test(c)){
+        var w = i;
+        while (w < n && /[A-Za-z0-9_]/.test(src[w])) w++;
+        var word = src.slice(i, w);
+        var type = KEYWORDS.has(word) ? "key" : (src[w] === "(" ? "fn" : "plain");
+        tokens.push({type:type, text: word});
+        i = w; continue;
+      }
+      tokens.push({type:"plain", text:c});
+      i++;
+    }
+    return tokens;
+  }
+
+  function rowsFromSource(src){
+    var tokens = tokenizePHP(src);
+    var lines = [[]];
+    tokens.forEach(function(t){
+      var parts = t.text.split("\n");
+      parts.forEach(function(p, idx){
+        if (idx > 0) lines.push([]);
+        if (p.length) lines[lines.length - 1].push({type:t.type, text:p});
+      });
+    });
+    return lines;
+  }
+
+  function renderCode(el, src){
+    var shell = el.closest(".code-shell");
+    var lines = rowsFromSource(src);
+    var frag = document.createDocumentFragment();
+    lines.forEach(function(segs, idx){
+      var row = document.createElement("div");
+      row.className = "cl";
+      var no = document.createElement("span");
+      no.className = "cl-no";
+      no.textContent = String(idx + 1);
+      var code = document.createElement("span");
+      code.className = "cl-src";
+      if (!segs.length){ code.textContent = " "; }
+      else {
+        segs.forEach(function(s){
+          var sp = document.createElement("span");
+          sp.className = "t-" + s.type;
+          sp.textContent = s.text;
+          code.appendChild(sp);
+        });
+      }
+      row.appendChild(no);
+      row.appendChild(code);
+      frag.appendChild(row);
+    });
+    el.appendChild(frag);
+    if (shell){
+      var count = shell.querySelector(".code-count");
+      if (count) count.textContent = lines.length + " baris";
+    }
+  }
+
+  document.querySelectorAll("[data-code]").forEach(function(el){
+    var src = SNIPPETS[el.getAttribute("data-code")];
+    if (typeof src === "string") renderCode(el, src);
+  });
+
+  /* ---------- visualisasi call stack ---------- */
+  var viz = {
+    n: 4,
+    step: 0,
+    events: [],
+    playing: false,
+    timer: null
+  };
+  var framesEl = document.getElementById("viz-frames");
+  var countEl = document.getElementById("viz-count");
+  var msgEl = document.getElementById("viz-msg");
+  var resultEl = document.getElementById("viz-result");
+  var prevBtn = document.getElementById("viz-prev");
+  var nextBtn = document.getElementById("viz-next");
+  var resetBtn = document.getElementById("viz-reset");
+  var playBtn = document.getElementById("viz-play");
+  var nGroup = document.getElementById("viz-n");
+
+  function buildEvents(n){
+    var ev = [];
+    for (var k = n; k >= 0; k--){
+      ev.push({
+        type:"push",
+        arg:k,
+        base:k === 0,
+        note: k === 0
+          ? "faktorial(0): kasus dasar tercapai. Tidak ada panggilan lagi, fungsi langsung mengembalikan 1."
+          : "faktorial(" + k + ") butuh hasil faktorial(" + (k - 1) + ") sebelum bisa mengalikan. Fungsi memanggil dirinya sendiri, satu tingkat lebih dalam."
+      });
+    }
+    var val = 1;
+    for (var k2 = 0; k2 <= n; k2++){
+      var note;
+      if (k2 === 0){
+        note = "faktorial(0) = 1. Panggilan paling dalam selesai, nilainya naik satu tingkat.";
+      } else {
+        var child = val;
+        val = k2 * val;
+        note = "faktorial(" + k2 + ") menghitung " + k2 + " × " + child + " = " + val + ". Hasilnya diserahkan ke tingkat di atas.";
+      }
+      ev.push({type:"pop", arg:k2, value: k2 === 0 ? 1 : val, note:note});
+    }
+    return ev;
+  }
+
+  function stateAt(events, step){
+    var stack = [];
+    var returning = null;
+    for (var i = 0; i < step; i++){
+      var e = events[i];
+      returning = null;
+      if (e.type === "push"){
+        stack.push({arg:e.arg, base:e.base, child:null});
+      } else {
+        var popped = stack.pop();
+        returning = {arg: popped ? popped.arg : e.arg, value:e.value};
+        if (stack.length){
+          stack[stack.length - 1].child = e.value;
+        }
+      }
+    }
+    return {stack:stack, returning:returning};
+  }
+
+  function renderViz(){
+    var total = viz.events.length;
+    if (framesEl){
+      framesEl.innerHTML = "";
+      var state = stateAt(viz.events, viz.step);
+      var list = state.stack.slice();
+      if (state.returning) list.push({arg:state.returning.arg, returning:true, value:state.returning.value});
+      if (!list.length){
+        var done = document.createElement("div");
+        done.className = "frame-empty";
+        done.textContent = viz.step >= total
+          ? "Tumpukan kosong. Semua panggilan sudah selesai."
+          : "Tumpukan masih kosong. Tekan Langkah berikutnya untuk memulai panggilan pertama.";
+        framesEl.appendChild(done);
+      }
+      list.forEach(function(fr, idx){
+        var d = document.createElement("div");
+        d.className = "frame";
+        d.style.setProperty("--d", idx);
+        var left = document.createElement("span");
+        left.className = "fl";
+        left.textContent = "faktorial(" + fr.arg + ")";
+        var right = document.createElement("span");
+        right.className = "fn";
+        if (fr.returning){
+          d.classList.add("is-returning");
+          right.innerHTML = "return <span class='ret'>" + fr.value + "</span>";
+        } else if (fr.base){
+          d.classList.add("is-base");
+          right.textContent = "kasus dasar, return 1";
+        } else if (idx === state.stack.length - 1 && !state.returning){
+          d.classList.add("is-top");
+          right.textContent = fr.child === null ? "menunggu faktorial(" + (fr.arg - 1) + ")" : "menghitung " + fr.arg + " × " + fr.child;
+        } else {
+          right.textContent = fr.child === null ? "menunggu faktorial(" + (fr.arg - 1) + ")" : "sudah dapat " + fr.child;
+        }
+        d.appendChild(left);
+        d.appendChild(right);
+        framesEl.appendChild(d);
+      });
+    }
+
+    if (countEl) countEl.textContent = "Langkah " + viz.step + " dari " + total;
+    if (msgEl){
+      if (viz.step === 0){
+        msgEl.textContent = "Tekan Langkah berikutnya untuk melihat fungsi mulai memanggil dirinya sendiri.";
+      } else if (viz.step >= total){
+        var finalValue = 1;
+        for (var q = 1; q <= viz.n; q++) finalValue *= q;
+        msgEl.textContent = "Selesai. Semua panggilan sudah kembali ke atas, dan faktorial(" + viz.n + ") menghasilkan " + finalValue + ".";
+      } else {
+        msgEl.textContent = viz.events[viz.step - 1].note;
+      }
+    }
+    if (resultEl){
+      resultEl.innerHTML = "";
+      if (viz.step >= total){
+        var val2 = 1;
+        for (var r = 1; r <= viz.n; r++) val2 *= r;
+        resultEl.innerHTML = "faktorial(" + viz.n + ") = <b>" + val2 + "</b>";
+      } else {
+        resultEl.textContent = "Belum ada hasil akhir. Fungsi masih di tengah perjalanan.";
+      }
+    }
+    if (prevBtn) prevBtn.disabled = viz.step === 0;
+    if (nextBtn) nextBtn.disabled = viz.step >= total;
+  }
+
+  function resetViz(keepN){
+    stopPlay();
+    viz.step = 0;
+    viz.events = buildEvents(viz.n);
+    renderViz();
+  }
+
+  function setN(n){
+    viz.n = n;
+    if (nGroup){
+      nGroup.querySelectorAll("button").forEach(function(b){
+        b.classList.toggle("is-on", Number(b.getAttribute("data-n")) === n);
+      });
+    }
+    resetViz(true);
+  }
+
+  function stopPlay(){
+    viz.playing = false;
+    if (viz.timer){ clearInterval(viz.timer); viz.timer = null; }
+    if (playBtn){
+      playBtn.textContent = "Putar";
+      playBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  if (nextBtn){
+    nextBtn.addEventListener("click", function(){
+      if (viz.step < viz.events.length){
+        viz.step++;
+        renderViz();
+      }
+      if (viz.step >= viz.events.length) stopPlay();
+    });
+  }
+  if (prevBtn){
+    prevBtn.addEventListener("click", function(){
+      if (viz.step > 0){
+        viz.step--;
+        renderViz();
+      }
+    });
+  }
+  if (resetBtn){
+    resetBtn.addEventListener("click", function(){ resetViz(true); });
+  }
+  if (playBtn){
+    playBtn.addEventListener("click", function(){
+      if (viz.playing){
+        stopPlay();
+        return;
+      }
+      if (viz.step >= viz.events.length){ viz.step = 0; }
+      viz.playing = true;
+      playBtn.textContent = "Jeda";
+      playBtn.setAttribute("aria-pressed", "true");
+      viz.timer = setInterval(function(){
+        if (viz.step < viz.events.length){
+          viz.step++;
+          renderViz();
+        }
+        if (viz.step >= viz.events.length) stopPlay();
+      }, 1100);
+    });
+  }
+  if (nGroup){
+    nGroup.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){ setN(Number(b.getAttribute("data-n"))); });
+    });
+  }
+
+  var vizRoot = document.getElementById("viz");
+  if (vizRoot){
+    vizRoot.addEventListener("keydown", function(e){
+      if (e.key === "ArrowRight"){
+        e.preventDefault();
+        if (viz.step < viz.events.length){ viz.step++; renderViz(); }
+      } else if (e.key === "ArrowLeft"){
+        e.preventDefault();
+        if (viz.step > 0){ viz.step--; renderViz(); }
+      }
+    });
+  }
+
+  resetViz(true);
+
+  /* ---------- quiz ---------- */
+  document.querySelectorAll(".q").forEach(function(q){
+    var inputs = q.querySelectorAll("input[type=radio]");
+    var feedback = q.querySelector(".q-feedback");
+    var answer = q.getAttribute("data-answer");
+    var explain = q.getAttribute("data-explain") || "";
+    inputs.forEach(function(inp){
+      inp.addEventListener("change", function(){
+        var ok = inp.value === answer;
+        q.classList.remove("is-right", "is-wrong");
+        q.classList.add(ok ? "is-right" : "is-wrong");
+        q.querySelectorAll("label").forEach(function(l){ l.classList.remove("is-correct", "is-chosen"); });
+        var chosen = inp.closest("label");
+        if (chosen) chosen.classList.add("is-chosen");
+        var correct = q.querySelector('label[data-value="' + answer + '"]');
+        if (correct) correct.classList.add("is-correct");
+        if (feedback){
+          feedback.textContent = (ok ? "Tepat. " : "Belum tepat. ") + explain;
+        }
+      });
+    });
+  });
+
+  /* ---------- navigasi & progres baca ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#railnav a"));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+
+  if ("IntersectionObserver" in window && secs.length){
+    var active = null;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting) return;
+        if (active === entry.target) return;
+        active = entry.target;
+        links.forEach(function(a){
+          a.classList.toggle("is-active", a.getAttribute("href") === "#" + active.id);
+        });
+      });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  var readbar = document.getElementById("readbar");
+  if (readbar){
+    var updateBar = function(){
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      var ratio = max > 0 ? doc.scrollTop / max : 0;
+      readbar.style.transform = "scaleX(" + Math.min(1, Math.max(0, ratio)) + ")";
+    };
+    window.addEventListener("scroll", updateBar, {passive:true});
+    window.addEventListener("resize", updateBar);
+    updateBar();
+  }
+})();
+</script>
+</body>
+</html>

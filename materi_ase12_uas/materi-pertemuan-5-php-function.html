@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pertemuan 5 PHP — Function</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --text: #172033;
+      --muted: #64748b;
+      --primary: #5b4bdb;
+      --primary-dark: #4434bd;
+      --accent: #ffb547;
+      --success: #0f9f6e;
+      --danger: #d9465f;
+      --border: #dfe4f0;
+      --code-bg: #172033;
+      --shadow: 0 14px 40px rgba(36, 44, 78, 0.09);
+    }
+
+    [data-theme="dark"] {
+      --bg: #111827;
+      --surface: #1b2435;
+      --surface-2: #252e44;
+      --text: #f2f5fb;
+      --muted: #aab5c8;
+      --primary: #9a8cff;
+      --primary-dark: #b1a7ff;
+      --accent: #ffc866;
+      --success: #45d2a0;
+      --danger: #ff7890;
+      --border: #34405a;
+      --code-bg: #0c1220;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--primary); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: auto;
+      padding: 13px 24px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #8d70ff);
+      box-shadow: 0 7px 18px rgba(91, 75, 219, .3);
+    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-button, .outline-button {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 11px;
+      transition: .2s ease;
+    }
+    .icon-button:hover, .outline-button:hover { border-color: var(--primary); color: var(--primary); }
+    .progress-wrap {
+      height: 4px;
+      background: var(--border);
+    }
+    #progress-bar {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width .15s ease;
+    }
+
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 70px 24px 40px;
+      display: grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 11px;
+      border-radius: 99px;
+      color: var(--primary);
+      background: var(--surface-2);
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { line-height: 1.18; margin-top: 0; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4.2rem); margin: 18px 0 16px; letter-spacing: -.055em; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: 12px; letter-spacing: -.03em; }
+    h3 { font-size: 1.17rem; margin-bottom: 9px; }
+    .hero p { max-width: 670px; color: var(--muted); font-size: 1.08rem; margin-bottom: 23px; }
+    .hero-card {
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transform: rotate(1.5deg);
+    }
+    .hero-card:hover { transform: rotate(0deg) translateY(-3px); transition: .25s ease; }
+    .hero-card .mini-title { color: var(--muted); font-size: .85rem; }
+    .hero-card .formula {
+      padding: 18px;
+      margin: 13px 0;
+      border-radius: 14px;
+      background: var(--code-bg);
+      color: #f6d68c;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .95rem;
+    }
+    .hero-card ul { padding-left: 20px; margin-bottom: 0; }
+    .hero-card li { margin: 7px 0; }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 80px;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 32px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 82px;
+      align-self: start;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .sidebar-title { font-size: .77rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .sidebar a {
+      display: block;
+      padding: 7px 8px;
+      margin-top: 4px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: .9rem;
+    }
+    .sidebar a:hover { color: var(--primary); background: var(--surface-2); }
+    .main > section { scroll-margin-top: 88px; margin-bottom: 52px; }
+    .section-intro { color: var(--muted); margin-top: -4px; margin-bottom: 22px; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      padding: 21px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 16px rgba(36, 44, 78, .035);
+    }
+    .card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
+    .number {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 11px;
+      color: white;
+      background: var(--primary);
+      border-radius: 9px;
+      font-weight: 800;
+    }
+    .callout {
+      padding: 16px 18px;
+      margin: 18px 0;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+    }
+    .callout strong { color: var(--text); }
+    code:not(pre code) {
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: var(--primary);
+      background: var(--surface-2);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .9em;
+    }
+    pre {
+      position: relative;
+      overflow: auto;
+      margin: 13px 0 0;
+      padding: 19px;
+      border-radius: 13px;
+      color: #e6edf7;
+      background: var(--code-bg);
+      font: .87rem/1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    .copy-button {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 7px;
+      color: #d9e2f2;
+      background: rgba(255,255,255,.08);
+      padding: 5px 8px;
+      font-size: .76rem;
+    }
+    .copy-button:hover { background: rgba(255,255,255,.18); }
+    .code-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .example {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .example summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      font-weight: 800;
+      list-style: none;
+    }
+    .example summary::-webkit-details-marker { display: none; }
+    .example summary::after { content: "＋"; color: var(--primary); font-size: 1.35rem; }
+    .example[open] summary::after { content: "−"; }
+    .example-content { padding: 0 20px 20px; }
+    .example-content .two-col {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 18px;
+    }
+    .output {
+      padding: 14px 16px;
+      border-radius: 11px;
+      color: var(--success);
+      background: color-mix(in srgb, var(--success) 10%, var(--surface));
+      border: 1px dashed color-mix(in srgb, var(--success) 45%, var(--border));
+      white-space: pre-line;
+    }
+    .tabs {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .tab.active, .tab:hover { color: white; border-color: var(--primary); background: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .checklist li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist li:last-child { border-bottom: 0; }
+    .checklist input { margin-top: 5px; accent-color: var(--primary); }
+    .quiz-question {
+      padding: 18px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .quiz-question.correct { border-color: var(--success); }
+    .quiz-question.incorrect { border-color: var(--danger); }
+    .quiz-question p { margin-top: 0; font-weight: 700; }
+    .option {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .option:hover { color: var(--text); background: var(--surface-2); }
+    .option input { accent-color: var(--primary); margin-right: 7px; }
+    .explanation {
+      display: none;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .quiz-question.correct .explanation, .quiz-question.incorrect .explanation { display: block; }
+    .quiz-question.correct .explanation { color: var(--success); }
+    .quiz-question.incorrect .explanation { color: var(--danger); }
+    .primary-button {
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 10px;
+      color: white;
+      background: var(--primary);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+    .primary-button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .secondary-button {
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--surface);
+      font-weight: 700;
+    }
+    .quiz-actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    #score-result {
+      display: none;
+      padding: 16px;
+      margin-top: 17px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: var(--primary);
+      background: var(--surface-2);
+      font-size: .74rem;
+      font-weight: 800;
+    }
+    .footer {
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; padding-top: 45px; }
+      .hero-card { transform: none; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .sidebar a { display: inline-block; margin-right: 3px; }
+      .card-grid, .example-content .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner { padding: 11px 15px; }
+      .brand span:last-child { display: none; }
+      .hero, .layout { padding-left: 15px; padding-right: 15px; }
+      h1 { font-size: 2.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#beranda">
+        <span class="brand-mark">ƒ</span>
+        <span>PHP Function · Pertemuan 5</span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="theme-toggle" title="Ganti tema">☾ Tema</button>
+      </div>
+    </div>
+    <div class="progress-wrap"><span id="progress-bar"></span></div>
+  </header>
+
+  <main id="beranda">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Modul Interaktif · PHP Dasar</span>
+        <h1>Function membuat kode lebih rapi dan bisa dipakai ulang.</h1>
+        <p>
+          Pelajari cara membungkus proses ke dalam function, mengirim data melalui parameter,
+          lalu mengambil hasilnya dengan <code>return</code>.
+        </p>
+        <a class="primary-button" href="#materi">Mulai belajar ↓</a>
+      </div>
+      <aside class="hero-card">
+        <div class="mini-title">Pola inti yang perlu diingat</div>
+        <div class="formula">function nama($data) {<br>&nbsp;&nbsp;return hasil;<br>}</div>
+        <ul>
+          <li><strong>Input:</strong> parameter</li>
+          <li><strong>Proses:</strong> isi function</li>
+          <li><strong>Output:</strong> return</li>
+        </ul>
+      </aside>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">Navigasi materi</div>
+        <a href="#tujuan">Tujuan pembelajaran</a>
+        <a href="#materi">1–10 Materi pokok</a>
+        <a href="#contoh">5 Contoh program</a>
+        <a href="#latihan">Latihan & test</a>
+        <a href="#ringkasan">Ringkasan cepat</a>
+      </aside>
+
+      <div class="main">
+        <section id="tujuan">
+          <h2>Tujuan Pembelajaran</h2>
+          <p class="section-intro">Setelah menyelesaikan modul ini, peserta diharapkan mampu:</p>
+          <div class="card">
+            <ul class="checklist">
+              <li><input type="checkbox" /> Menjelaskan pengertian dan manfaat function.</li>
+              <li><input type="checkbox" /> Membedakan built-in function dan user-defined function.</li>
+              <li><input type="checkbox" /> Membuat serta memanggil function.</li>
+              <li><input type="checkbox" /> Menggunakan parameter, argumen, default value, dan <code>return</code>.</li>
+              <li><input type="checkbox" /> Memahami scope variabel di dalam dan di luar function.</li>
+              <li><input type="checkbox" /> Membuat program PHP sederhana yang modular.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="materi">
+          <h2>Materi Pokok 1–10</h2>
+          <p class="section-intro">Buka setiap bagian untuk mempelajari konsep, sintaks, dan contoh singkatnya.</p>
+
+          <div class="card-grid">
+            <article class="card">
+              <span class="number">1</span>
+              <h3>Pengertian dan manfaat function</h3>
+              <p>
+                Function adalah blok kode yang diberi nama dan dapat dipanggil kapan saja.
+                Function cocok untuk proses yang dilakukan berulang, seperti menghitung nilai,
+                memvalidasi data, atau memformat teks.
+              </p>
+              <div class="callout"><strong>Intinya:</strong> tulis proses sekali, gunakan berkali-kali.</div>
+              <pre><code>function salam() {
+    echo "Selamat belajar PHP!";
+}</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="number">2</span>
+              <h3>Jenis-jenis function</h3>
+              <p><strong>Built-in function</strong> sudah disediakan PHP. Contohnya:</p>
+              <ul>
+                <li><code>strlen("PHP")</code> — menghitung panjang teks</li>
+                <li><code>count($data)</code> — menghitung jumlah elemen array</li>
+                <li><code>strtoupper("php")</code> — mengubah teks menjadi huruf besar</li>
+                <li><code>date("d-m-Y")</code> — menampilkan tanggal</li>
+              </ul>
+              <p><strong>User-defined function</strong> dibuat sendiri sesuai kebutuhan program.</p>
+            </article>
+
+            <article class="card">
+              <span class="number">3</span>
+              <h3>Membuat dan memanggil function</h3>
+              <p>Gunakan kata kunci <code>function</code>, nama function, tanda kurung, lalu blok kode.</p>
+              <pre><code>&lt;?php
+function tampilkanPesan() {
+    echo "Halo, peserta!";
+}
+
+tampilkanPesan(); // memanggil function
+?&gt;</code></pre>
+              <p>Function tidak berjalan hanya karena dibuat; function harus dipanggil.</p>
+            </article>
+
+            <article class="card">
+              <span class="number">4</span>
+              <h3>Parameter dan argumen</h3>
+              <p>
+                <strong>Parameter</strong> adalah variabel pada deklarasi function.
+                <strong>Argumen</strong> adalah nilai yang dikirim saat function dipanggil.
+              </p>
+              <pre><code>function salam($nama) { // $nama = parameter
+    echo "Halo, $nama";
+}
+
+salam("Rani"); // "Rani" = argumen</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="number">5</span>
+              <h3>Nilai default pada parameter</h3>
+              <p>
+                Nilai default digunakan ketika pemanggil tidak mengirimkan argumen.
+                Parameter wajib sebaiknya ditulis sebelum parameter default.
+              </p>
+              <pre><code>function sapa($nama = "Pengguna") {
+    return "Halo, $nama";
+}
+
+echo sapa();       // Halo, Pengguna
+echo sapa("Dina"); // Halo, Dina</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="number">6</span>
+              <h3>Mengembalikan nilai dengan return</h3>
+              <p>
+                <code>echo</code> langsung menampilkan sesuatu, sedangkan <code>return</code>
+                mengirimkan hasil kembali kepada pemanggil. Hasil <code>return</code> dapat disimpan
+                atau diproses lagi.
+              </p>
+              <pre><code>function luasPersegi($sisi) {
+    return $sisi * $sisi;
+}
+
+$luas = luasPersegi(5);
+echo $luas; // 25</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="number">7</span>
+              <h3>Function dengan tipe data</h3>
+              <p>
+                PHP dapat memberi tipe pada parameter dan hasil function. Ini membantu dokumentasi
+                kode dan menangkap penggunaan data yang tidak sesuai lebih awal.
+              </p>
+              <pre><code>function kali(int $a, int $b): int {
+    return $a * $b;
+}
+
+echo kali(4, 3); // 12</code></pre>
+              <div class="callout"><strong>Catatan:</strong> type declaration dapat dikenalkan setelah konsep dasar function dikuasai.</div>
+            </article>
+
+            <article class="card">
+              <span class="number">8</span>
+              <h3>Scope variabel dalam function</h3>
+              <p>
+                Variabel yang dibuat di dalam function bersifat <strong>lokal</strong>.
+                Variabel di luar function bersifat global dan tidak otomatis tersedia di dalam function.
+                Sebisa mungkin kirim data melalui parameter daripada bergantung pada <code>global</code>.
+              </p>
+              <pre><code>$pajak = 0.1;
+
+function hitungPajak($harga) {
+    return $harga * 0.1; // data dikirim lewat proses yang jelas
+}
+
+echo hitungPajak(100000);</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="number">9</span>
+              <h3>Function untuk pengolahan data sederhana</h3>
+              <p>Function dapat dipakai untuk satu pekerjaan yang jelas, misalnya:</p>
+              <ul>
+                <li>menghitung luas, volume, atau total belanja;</li>
+                <li>menentukan ganjil/genap dan lulus/tidak lulus;</li>
+                <li>menghitung nilai akhir dan grade;</li>
+                <li>memformat nama, teks, atau tanggal.</li>
+              </ul>
+              <p>Nama function sebaiknya menjelaskan tindakan, misalnya <code>hitungTotal()</code>.</p>
+            </article>
+
+            <article class="card">
+              <span class="number">10</span>
+              <h3>Program modular dengan beberapa function</h3>
+              <p>
+                Program modular membagi satu masalah menjadi beberapa function kecil.
+                Setiap function memiliki tanggung jawab yang jelas sehingga kode lebih mudah
+                diuji, diperbaiki, dan dikembangkan.
+              </p>
+              <pre><code>function hitungNilaiAkhir($tugas, $uts, $uas) { ... }
+function tentukanGrade($nilai) { ... }
+function tampilkanHasil($nama, $grade) { ... }</code></pre>
+            </article>
+          </div>
+        </section>
+
+        <section id="contoh">
+          <h2>5 Contoh Program PHP Lengkap</h2>
+          <p class="section-intro">
+            Setiap contoh dapat disalin ke file <code>.php</code> lalu dijalankan melalui server PHP.
+            Klik judul contoh untuk membuka atau menutup penjelasan.
+          </p>
+
+          <details class="example" open>
+            <summary>Contoh 1 — Salam menggunakan parameter</summary>
+            <div class="example-content">
+              <div class="two-col">
+                <div>
+                  <div class="code-label"><span>File: salam.php</span><span class="badge">Dasar</span></div>
+                  <pre><button class="copy-button">Salin</button><code>&lt;?php
+
+function salam($nama) {
+    return "Halo, " . $nama . "! Selamat belajar PHP.";
+}
+
+$namaSiswa = "Anas";
+$pesan = salam($namaSiswa);
+
+echo $pesan;
+
+?&gt;</code></pre>
+                </div>
+                <div>
+                  <h3>Yang dipelajari</h3>
+                  <ul>
+                    <li>Function bernama <code>salam()</code>.</li>
+                    <li><code>$nama</code> sebagai parameter.</li>
+                    <li>Hasil dikembalikan dengan <code>return</code>.</li>
+                  </ul>
+                  <div class="output"><strong>Output:</strong><br />Halo, Anas! Selamat belajar PHP.</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="example">
+            <summary>Contoh 2 — Kalkulator dengan beberapa function</summary>
+            <div class="example-content">
+              <div class="two-col">
+                <div>
+                  <div class="code-label"><span>File: kalkulator.php</span><span class="badge">Parameter & return</span></div>
+                  <pre><button class="copy-button">Salin</button><code>&lt;?php
+
+function tambah($a, $b) {
+    return $a + $b;
+}
+
+function kurang($a, $b) {
+    return $a - $b;
+}
+
+function kali($a, $b) {
+    return $a * $b;
+}
+
+function bagi($a, $b) {
+    if ($b == 0) {
+        return "Tidak bisa dibagi dengan nol";
+    }
+    return $a / $b;
+}
+
+$angka1 = 20;
+$angka2 = 4;
+
+echo "Penjumlahan: " . tambah($angka1, $angka2) . "&lt;br&gt;";
+echo "Pengurangan: " . kurang($angka1, $angka2) . "&lt;br&gt;";
+echo "Perkalian: " . kali($angka1, $angka2) . "&lt;br&gt;";
+echo "Pembagian: " . bagi($angka1, $angka2);
+
+?&gt;</code></pre>
+                </div>
+                <div>
+                  <h3>Yang dipelajari</h3>
+                  <p>Satu program dapat memiliki beberapa function. Masing-masing function menangani satu operasi.</p>
+                  <div class="output"><strong>Output:</strong><br />Penjumlahan: 24<br />Pengurangan: 16<br />Perkalian: 80<br />Pembagian: 5</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="example">
+            <summary>Contoh 3 — Menentukan bilangan ganjil atau genap</summary>
+            <div class="example-content">
+              <div class="two-col">
+                <div>
+                  <div class="code-label"><span>File: ganjil-genap.php</span><span class="badge">Percabangan</span></div>
+                  <pre><button class="copy-button">Salin</button><code>&lt;?php
+
+function cekGanjilGenap($angka) {
+    if ($angka % 2 == 0) {
+        return $angka . " adalah bilangan genap.";
+    }
+
+    return $angka . " adalah bilangan ganjil.";
+}
+
+$daftarAngka = [7, 12, 25, 30];
+
+foreach ($daftarAngka as $angka) {
+    echo cekGanjilGenap($angka) . "&lt;br&gt;";
+}
+
+?&gt;</code></pre>
+                </div>
+                <div>
+                  <h3>Yang dipelajari</h3>
+                  <p>Function dapat menerima nilai yang berbeda berulang kali. Operator modulus <code>%</code> digunakan untuk melihat sisa pembagian.</p>
+                  <div class="output"><strong>Output:</strong><br />7 adalah bilangan ganjil.<br />12 adalah bilangan genap.<br />25 adalah bilangan ganjil.<br />30 adalah bilangan genap.</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="example">
+            <summary>Contoh 4 — Nilai akhir dan grade siswa</summary>
+            <div class="example-content">
+              <div class="two-col">
+                <div>
+                  <div class="code-label"><span>File: nilai-siswa.php</span><span class="badge">Program modular</span></div>
+                  <pre><button class="copy-button">Salin</button><code>&lt;?php
+
+function hitungNilaiAkhir($tugas, $uts, $uas) {
+    return ($tugas * 0.30) + ($uts * 0.30) + ($uas * 0.40);
+}
+
+function tentukanGrade($nilai) {
+    if ($nilai &gt;= 85) {
+        return "A";
+    } elseif ($nilai &gt;= 75) {
+        return "B";
+    } elseif ($nilai &gt;= 65) {
+        return "C";
+    } elseif ($nilai &gt;= 50) {
+        return "D";
+    }
+
+    return "E";
+}
+
+function statusKelulusan($nilai) {
+    return $nilai &gt;= 65 ? "Lulus" : "Belum lulus";
+}
+
+$nama = "Siti";
+$nilaiTugas = 90;
+$nilaiUts = 78;
+$nilaiUas = 88;
+
+$nilaiAkhir = hitungNilaiAkhir(
+    $nilaiTugas,
+    $nilaiUts,
+    $nilaiUas
+);
+
+echo "Nama: " . $nama . "&lt;br&gt;";
+echo "Nilai akhir: " . number_format($nilaiAkhir, 2) . "&lt;br&gt;";
+echo "Grade: " . tentukanGrade($nilaiAkhir) . "&lt;br&gt;";
+echo "Status: " . statusKelulusan($nilaiAkhir);
+
+?&gt;</code></pre>
+                </div>
+                <div>
+                  <h3>Yang dipelajari</h3>
+                  <p>Masalah besar dipecah menjadi tiga function: menghitung nilai, menentukan grade, dan menentukan status.</p>
+                  <div class="output"><strong>Output:</strong><br />Nama: Siti<br />Nilai akhir: 85.40<br />Grade: A<br />Status: Lulus</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="example">
+            <summary>Contoh 5 — Total belanja dengan diskon</summary>
+            <div class="example-content">
+              <div class="two-col">
+                <div>
+                  <div class="code-label"><span>File: total-belanja.php</span><span class="badge">Default value & type</span></div>
+                  <pre><button class="copy-button">Salin</button><code>&lt;?php
+
+function hitungSubtotal(array $daftarHarga): int {
+    return array_sum($daftarHarga);
+}
+
+function hitungDiskon(int $subtotal, float $persen = 0): float {
+    return $subtotal * ($persen / 100);
+}
+
+function hitungTotal(int $subtotal, float $diskon): float {
+    return $subtotal - $diskon;
+}
+
+$daftarHarga = [25000, 40000, 35000];
+$persenDiskon = 10;
+
+$subtotal = hitungSubtotal($daftarHarga);
+$potongan = hitungDiskon($subtotal, $persenDiskon);
+$total = hitungTotal($subtotal, $potongan);
+
+echo "Subtotal: Rp" . number_format($subtotal, 0, ",", ".") . "&lt;br&gt;";
+echo "Diskon: Rp" . number_format($potongan, 0, ",", ".") . "&lt;br&gt;";
+echo "Total bayar: Rp" . number_format($total, 0, ",", ".");
+
+?&gt;</code></pre>
+                </div>
+                <div>
+                  <h3>Yang dipelajari</h3>
+                  <p>Contoh ini menggunakan array, built-in function <code>array_sum()</code>, default parameter, serta deklarasi tipe.</p>
+                  <div class="output"><strong>Output:</strong><br />Subtotal: Rp100.000<br />Diskon: Rp10.000<br />Total bayar: Rp90.000</div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section id="latihan">
+          <h2>Latihan & Test — 10 Soal</h2>
+          <p class="section-intro">
+            Pilih satu jawaban untuk setiap soal, lalu tekan <strong>Periksa jawaban</strong>.
+            Pembahasan singkat akan muncul setelah penilaian.
+          </p>
+
+          <form id="quiz-form">
+            <div class="quiz-question" data-answer="b">
+              <p>1. Apa manfaat utama function?</p>
+              <label class="option"><input type="radio" name="q1" value="a" /> Membuat semua kode menjadi global</label>
+              <label class="option"><input type="radio" name="q1" value="b" /> Menghindari pengulangan kode dan membuat program lebih terstruktur</label>
+              <label class="option"><input type="radio" name="q1" value="c" /> Menghapus kebutuhan terhadap variabel</label>
+              <div class="explanation">Jawaban benar: function memungkinkan kode digunakan kembali dan dibagi berdasarkan tanggung jawab.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="a">
+              <p>2. Kata kunci untuk mendeklarasikan function di PHP adalah ...</p>
+              <label class="option"><input type="radio" name="q2" value="a" /> <code>function</code></label>
+              <label class="option"><input type="radio" name="q2" value="b" /> <code>def</code></label>
+              <label class="option"><input type="radio" name="q2" value="c" /> <code>method</code></label>
+              <div class="explanation">Jawaban benar: deklarasi function PHP dimulai dengan kata kunci <code>function</code>.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="c">
+              <p>3. Perhatikan kode berikut: <code>function luas($sisi) { ... }</code>. Apa nama parameternya?</p>
+              <label class="option"><input type="radio" name="q3" value="a" /> <code>luas</code></label>
+              <label class="option"><input type="radio" name="q3" value="b" /> <code>function</code></label>
+              <label class="option"><input type="radio" name="q3" value="c" /> <code>$sisi</code></label>
+              <div class="explanation">Jawaban benar: <code>$sisi</code> adalah parameter yang menerima data saat function dipanggil.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="b">
+              <p>4. Apa fungsi <code>return</code>?</p>
+              <label class="option"><input type="radio" name="q4" value="a" /> Mengulang function otomatis</label>
+              <label class="option"><input type="radio" name="q4" value="b" /> Mengembalikan nilai dari function kepada pemanggil</label>
+              <label class="option"><input type="radio" name="q4" value="c" /> Mengubah parameter menjadi global</label>
+              <div class="explanation">Jawaban benar: <code>return</code> mengirimkan hasil function sehingga dapat disimpan atau diproses kembali.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="a">
+              <p>5. Apa output dari kode berikut? <code>function tambah($a, $b) { return $a + $b; } echo tambah(3, 4);</code></p>
+              <label class="option"><input type="radio" name="q5" value="a" /> 7</label>
+              <label class="option"><input type="radio" name="q5" value="b" /> 34</label>
+              <label class="option"><input type="radio" name="q5" value="c" /> Error karena function hanya boleh punya satu parameter</label>
+              <div class="explanation">Jawaban benar: nilai 3 dan 4 dijumlahkan, sehingga hasilnya adalah 7.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="c">
+              <p>6. Apa kegunaan default parameter seperti <code>$nama = "Pengguna"</code>?</p>
+              <label class="option"><input type="radio" name="q6" value="a" /> Membuat parameter harus selalu diisi</label>
+              <label class="option"><input type="radio" name="q6" value="b" /> Menghapus nilai parameter</label>
+              <label class="option"><input type="radio" name="q6" value="c" /> Memberikan nilai otomatis ketika argumen tidak dikirim</label>
+              <div class="explanation">Jawaban benar: nilai default dipakai jika function dipanggil tanpa argumen untuk parameter tersebut.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="b">
+              <p>7. Function PHP yang sudah tersedia, misalnya <code>strlen()</code>, disebut ...</p>
+              <label class="option"><input type="radio" name="q7" value="a" /> Anonymous function</label>
+              <label class="option"><input type="radio" name="q7" value="b" /> Built-in function</label>
+              <label class="option"><input type="radio" name="q7" value="c" /> Global function</label>
+              <div class="explanation">Jawaban benar: built-in function disediakan oleh PHP dan siap digunakan.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="a">
+              <p>8. Variabel yang dibuat di dalam function secara umum memiliki scope ...</p>
+              <label class="option"><input type="radio" name="q8" value="a" /> Lokal</label>
+              <label class="option"><input type="radio" name="q8" value="b" /> Global otomatis</label>
+              <label class="option"><input type="radio" name="q8" value="c" /> Permanen</label>
+              <div class="explanation">Jawaban benar: variabel lokal hanya dapat digunakan di dalam function tempat variabel itu dibuat.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="c">
+              <p>9. Manakah nama function yang paling mudah dipahami?</p>
+              <label class="option"><input type="radio" name="q9" value="a" /> <code>x1()</code></label>
+              <label class="option"><input type="radio" name="q9" value="b" /> <code>prosesDataAneh()</code></label>
+              <label class="option"><input type="radio" name="q9" value="c" /> <code>hitungTotalBelanja()</code></label>
+              <div class="explanation">Jawaban benar: nama function sebaiknya deskriptif dan menjelaskan pekerjaan yang dilakukan.</div>
+            </div>
+
+            <div class="quiz-question" data-answer="b">
+              <p>10. Mengapa program pada contoh nilai siswa dibagi menjadi beberapa function?</p>
+              <label class="option"><input type="radio" name="q10" value="a" /> Agar jumlah baris selalu bertambah</label>
+              <label class="option"><input type="radio" name="q10" value="b" /> Agar setiap bagian memiliki tanggung jawab yang jelas dan mudah diuji</label>
+              <label class="option"><input type="radio" name="q10" value="c" /> Agar tidak perlu menggunakan <code>return</code></label>
+              <div class="explanation">Jawaban benar: pemecahan menjadi function membuat program modular dan lebih mudah dirawat.</div>
+            </div>
+
+            <div class="quiz-actions">
+              <button type="button" class="primary-button" id="check-quiz">Periksa jawaban</button>
+              <button type="reset" class="secondary-button" id="reset-quiz">Ulangi test</button>
+            </div>
+            <div id="score-result"></div>
+          </form>
+        </section>
+
+        <section id="ringkasan">
+          <h2>Ringkasan Cepat</h2>
+          <div class="card">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="sintaks" role="tab">Sintaks</button>
+              <button class="tab" data-tab="istilah" role="tab">Istilah penting</button>
+              <button class="tab" data-tab="tips" role="tab">Tips coding</button>
+            </div>
+            <div class="tab-panel active" id="sintaks">
+              <pre><code>function namaFunction(?tipe $parameter = nilaiDefault): ?tipe {
+    // proses
+    return $hasil;
+}
+
+$hasilAkhir = namaFunction($argumen);</code></pre>
+            </div>
+            <div class="tab-panel" id="istilah">
+              <ul>
+                <li><strong>Function:</strong> blok kode yang dapat digunakan kembali.</li>
+                <li><strong>Parameter:</strong> variabel penerima data pada deklarasi function.</li>
+                <li><strong>Argumen:</strong> nilai yang dikirim ketika function dipanggil.</li>
+                <li><strong>Return:</strong> perintah untuk mengembalikan hasil.</li>
+                <li><strong>Scope:</strong> wilayah tempat variabel dapat diakses.</li>
+              </ul>
+            </div>
+            <div class="tab-panel" id="tips">
+              <ul>
+                <li>Gunakan nama function yang menjelaskan pekerjaannya.</li>
+                <li>Usahakan satu function mengerjakan satu tanggung jawab utama.</li>
+                <li>Gunakan parameter dan return agar function mudah dipakai ulang.</li>
+                <li>Hindari terlalu bergantung pada variabel global.</li>
+                <li>Uji function dengan beberapa input, termasuk input yang tidak biasa.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Modul PHP Dasar · Pertemuan 5 · Function
+  </footer>
+
+  <script>
+    // Progress membaca halaman.
+    const progressBar = document.getElementById("progress-bar");
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (scrollable > 0 ? (scrollTop / scrollable) * 100 : 0) + "%";
+    }
+    window.addEventListener("scroll", updateProgress);
+    updateProgress();
+
+    // Tema terang/gelap disimpan di browser.
+    const themeToggle = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("php-function-theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    function updateThemeLabel() {
+      themeToggle.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Terang" : "☾ Gelap";
+    }
+    updateThemeLabel();
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      document.documentElement.dataset.theme = isDark ? "light" : "dark";
+      localStorage.setItem("php-function-theme", isDark ? "light" : "dark");
+      updateThemeLabel();
+    });
+
+    // Tombol salin untuk semua blok kode.
+    document.querySelectorAll(".copy-button").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const code = button.parentElement.querySelector("code").innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = "Tersalin ✓";
+          setTimeout(() => button.textContent = "Salin", 1600);
+        } catch {
+          button.textContent = "Gagal menyalin";
+          setTimeout(() => button.textContent = "Salin", 1600);
+        }
+      });
+    });
+
+    // Tab ringkasan.
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Penilaian kuis.
+    const quizForm = document.getElementById("quiz-form");
+    const scoreResult = document.getElementById("score-result");
+    document.getElementById("check-quiz").addEventListener("click", () => {
+      const questions = document.querySelectorAll(".quiz-question");
+      let score = 0;
+      let unanswered = 0;
+      questions.forEach((question) => {
+        question.classList.remove("correct", "incorrect");
+        const selected = question.querySelector("input:checked");
+        if (!selected) {
+          unanswered++;
+          question.classList.add("incorrect");
+          return;
+        }
+        if (selected.value === question.dataset.answer) {
+          score++;
+          question.classList.add("correct");
+        } else {
+          question.classList.add("incorrect");
+        }
+      });
+      const percentage = score * 10;
+      let message = percentage >= 80 ? "Sangat baik! Konsep function sudah cukup kuat." :
+        percentage >= 60 ? "Cukup baik. Ulangi bagian parameter, return, dan scope." :
+        "Sebaiknya baca ulang materi lalu coba kerjakan test sekali lagi.";
+      scoreResult.style.display = "block";
+      scoreResult.innerHTML = `Nilai kamu: <strong>${score}/10 (${percentage})</strong>. ${message}` +
+        (unanswered ? ` Masih ada ${unanswered} soal yang belum dijawab.` : "");
+      scoreResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    document.getElementById("reset-quiz").addEventListener("click", () => {
+      setTimeout(() => {
+        document.querySelectorAll(".quiz-question").forEach((question) => {
+          question.classList.remove("correct", "incorrect");
+        });
+        scoreResult.style.display = "none";
+        scoreResult.innerHTML = "";
+      }, 0);
+    });
+  </script>
+</body>
+</html>
