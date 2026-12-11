@@ -34,7 +34,9 @@
         <div class="flex flex-wrap items-center gap-5">
             @if($mahasiswa->foto_wajah)
                 <img src="{{ asset($mahasiswa->foto_wajah) }}" alt="Foto {{ $mahasiswa->name }}"
-                     class="w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0">
+                     data-nama="{{ $mahasiswa->name }}"
+                     title="Klik untuk preview foto"
+                     class="foto-trigger cursor-zoom-in w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0 hover:border-blue-400 transition">
             @else
                 <div class="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl font-black flex-shrink-0">
                     {{ strtoupper(mb_substr($mahasiswa->name, 0, 1)) }}
@@ -44,6 +46,9 @@
                 <h2 class="text-lg font-bold text-gray-900">{{ $mahasiswa->name }}</h2>
                 <p class="text-sm text-gray-500">
                     NIM: <span class="font-mono font-semibold text-gray-700">{{ $mahasiswa->nim ?? '-' }}</span>
+                </p>
+                <p class="text-sm text-gray-500">
+                    Kelas: <span class="font-semibold text-gray-700">{{ $mahasiswa->kelas ?? 'Tanpa Kelas' }}</span>
                 </p>
                 <p class="text-sm text-gray-500 break-all">{{ $mahasiswa->email }}</p>
                 <p class="text-xs text-gray-400 mt-1">Terdaftar sejak {{ $mahasiswa->created_at?->format('d M Y') }}</p>
@@ -141,6 +146,8 @@
             </table>
         </div>
     </div>
+
+    @include('partials.foto-modal')
 
 </div>
 @endsection

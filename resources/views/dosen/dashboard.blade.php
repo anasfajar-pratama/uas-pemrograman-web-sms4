@@ -103,20 +103,25 @@
                         <td class="px-5 py-3">
                             <div class="flex items-center gap-3">
                                 @if($mhs->foto_wajah)
-                                    <button type="button"
-                                            class="foto-trigger flex-shrink-0 rounded-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-blue-400"
-                                            data-foto="{{ asset($mhs->foto_wajah) }}"
-                                            data-nama="{{ $mhs->name }}"
-                                            title="Lihat foto {{ $mhs->name }}">
+                                    <a href="{{ asset($mhs->foto_wajah) }}" target="_blank" rel="noopener"
+                                       class="foto-trigger flex-shrink-0 rounded-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-blue-400"
+                                       data-foto="{{ asset($mhs->foto_wajah) }}"
+                                       data-nama="{{ $mhs->name }}"
+                                       title="Lihat foto {{ $mhs->name }}">
                                         <img src="{{ asset($mhs->foto_wajah) }}" alt="Foto {{ $mhs->name }}"
                                              class="w-10 h-10 rounded-full object-cover border-2 border-blue-200 hover:border-blue-400 transition">
-                                    </button>
+                                    </a>
                                 @else
                                     <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0">
                                         {{ strtoupper(mb_substr($mhs->name, 0, 1)) }}
                                     </div>
                                 @endif
-                                <span class="font-semibold text-gray-800">{{ $mhs->name }}</span>
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-gray-800">{{ $mhs->name }}</div>
+                                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">
+                                        {{ $mhs->kelas ?? 'Tanpa Kelas' }}
+                                    </span>
+                                </div>
                             </div>
                         </td>
                         <td class="px-5 py-3">
@@ -174,26 +179,7 @@
         </div>
     </div>
 
-    {{-- Modal Preview Foto --}}
-    <div id="foto-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-         onclick="if (event.target === this) closeFotoModal()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
-            <div class="px-5 py-3 border-b bg-gray-50 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <p id="foto-modal-nama" class="font-bold text-gray-800 text-sm truncate"></p>
-                    <p class="text-xs text-gray-400">Preview foto wajah</p>
-                </div>
-                <button type="button" onclick="closeFotoModal()"
-                        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 transition text-gray-500 hover:text-gray-700 flex-shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="p-4 bg-gray-100 flex items-center justify-center">
-                <img id="foto-modal-img" src="" alt="Preview foto mahasiswa"
-                     class="max-h-[70vh] max-w-full rounded-xl object-contain shadow">
-            </div>
-        </div>
-    </div>
+    @include('partials.foto-modal')
 
 </div>
 @endsection
@@ -202,34 +188,5 @@
 <script>
 // Auto-refresh setiap 60 detik
 setTimeout(() => location.reload(), 60000);
-
-// Modal preview foto mahasiswa
-const fotoModal = document.getElementById('foto-modal');
-const fotoModalImg = document.getElementById('foto-modal-img');
-const fotoModalNama = document.getElementById('foto-modal-nama');
-
-function openFotoModal(src, nama) {
-    fotoModalImg.src = src;
-    fotoModalImg.alt = 'Foto ' + nama;
-    fotoModalNama.textContent = nama;
-    fotoModal.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
-}
-
-function closeFotoModal() {
-    fotoModal.classList.add('hidden');
-    fotoModalImg.src = '';
-    document.body.classList.remove('overflow-hidden');
-}
-
-document.querySelectorAll('.foto-trigger').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        openFotoModal(this.dataset.foto, this.dataset.nama);
-    });
-});
-
-document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') closeFotoModal();
-});
 </script>
 @endpush

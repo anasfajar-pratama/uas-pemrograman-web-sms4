@@ -22,7 +22,9 @@
             <div class="flex flex-wrap items-center gap-5 mb-6 pb-6 border-b border-gray-100">
                 <?php if($mahasiswa->foto_wajah): ?>
                     <img id="foto-preview" src="<?php echo e(asset($mahasiswa->foto_wajah)); ?>" alt="Foto <?php echo e($mahasiswa->name); ?>"
-                         class="w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0">
+                         data-nama="<?php echo e($mahasiswa->name); ?>"
+                         title="Klik untuk preview foto"
+                         class="foto-trigger cursor-zoom-in w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0 hover:border-blue-400 transition">
                 <?php else: ?>
                     <div id="foto-placeholder"
                          class="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl font-black flex-shrink-0">
@@ -110,6 +112,31 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
                 </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Kelas <span class="text-red-500">*</span></label>
+                    <select name="kelas" required
+                            class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 <?php $__errorArgs = ['kelas'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-400 bg-red-50 <?php else: ?> border-gray-300 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+                        <option value="" disabled <?php echo e(old('kelas', $mahasiswa->kelas) ? '' : 'selected'); ?>>-- Pilih Kelas --</option>
+                        <?php $__currentLoopData = $kelasOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $kelas): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <option value="<?php echo e($kelas); ?>" <?php if(old('kelas', $mahasiswa->kelas) === $kelas): echo 'selected'; endif; ?>><?php echo e($kelas); ?></option>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </select>
+                    <?php $__errorArgs = ['kelas'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><p class="mt-1 text-xs text-red-600"><?php echo e($message); ?></p><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                </div>
             </div>
 
             
@@ -168,11 +195,15 @@ unset($__errorArgs, $__bag); ?>">
         </form>
     </div>
 
+    <?php echo $__env->make('partials.foto-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
 </div>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('scripts'); ?>
 <script>
+const namaMahasiswa = <?php echo json_encode($mahasiswa->name, 15, 512) ?>;
+
 function previewFoto(input) {
     if (!input.files || !input.files[0]) return;
 
@@ -182,11 +213,15 @@ function previewFoto(input) {
 
     if (preview) {
         preview.src = url;
+        preview.dataset.nama = namaMahasiswa;
     } else if (placeholder) {
         const img = document.createElement('img');
         img.id = 'foto-preview';
         img.src = url;
-        img.className = 'w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0';
+        img.alt = 'Foto ' + namaMahasiswa;
+        img.dataset.nama = namaMahasiswa;
+        img.title = 'Klik untuk preview foto';
+        img.className = 'foto-trigger cursor-zoom-in w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0 hover:border-blue-400 transition';
         placeholder.replaceWith(img);
     }
 }

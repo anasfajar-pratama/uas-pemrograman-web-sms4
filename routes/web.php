@@ -50,6 +50,7 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
 
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/',          [DosenMahasiswaController::class, 'index'])->name('index');
+        Route::post('/kelas',     [DosenMahasiswaController::class, 'updateKelas'])->name('kelas');
         Route::get('/{id}/profil', [DosenMahasiswaController::class, 'show'])->name('show');
         Route::get('/{id}/edit',   [DosenMahasiswaController::class, 'edit'])->name('edit');
         Route::put('/{id}',        [DosenMahasiswaController::class, 'update'])->name('update');

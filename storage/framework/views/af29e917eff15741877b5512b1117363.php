@@ -33,7 +33,9 @@
         <div class="flex flex-wrap items-center gap-5">
             <?php if($mahasiswa->foto_wajah): ?>
                 <img src="<?php echo e(asset($mahasiswa->foto_wajah)); ?>" alt="Foto <?php echo e($mahasiswa->name); ?>"
-                     class="w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0">
+                     data-nama="<?php echo e($mahasiswa->name); ?>"
+                     title="Klik untuk preview foto"
+                     class="foto-trigger cursor-zoom-in w-20 h-20 rounded-2xl object-cover border-2 border-blue-200 flex-shrink-0 hover:border-blue-400 transition">
             <?php else: ?>
                 <div class="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl font-black flex-shrink-0">
                     <?php echo e(strtoupper(mb_substr($mahasiswa->name, 0, 1))); ?>
@@ -44,6 +46,9 @@
                 <h2 class="text-lg font-bold text-gray-900"><?php echo e($mahasiswa->name); ?></h2>
                 <p class="text-sm text-gray-500">
                     NIM: <span class="font-mono font-semibold text-gray-700"><?php echo e($mahasiswa->nim ?? '-'); ?></span>
+                </p>
+                <p class="text-sm text-gray-500">
+                    Kelas: <span class="font-semibold text-gray-700"><?php echo e($mahasiswa->kelas ?? 'Tanpa Kelas'); ?></span>
                 </p>
                 <p class="text-sm text-gray-500 break-all"><?php echo e($mahasiswa->email); ?></p>
                 <p class="text-xs text-gray-400 mt-1">Terdaftar sejak <?php echo e($mahasiswa->created_at?->format('d M Y')); ?></p>
@@ -142,6 +147,8 @@
             </table>
         </div>
     </div>
+
+    <?php echo $__env->make('partials.foto-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 </div>
 <?php $__env->stopSection(); ?>

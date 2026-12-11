@@ -21,6 +21,39 @@
         </a>
     </div>
 
+    {{-- Pengaturan Kelas --}}
+    <div class="bg-white rounded-2xl shadow-sm border p-5 mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+                <h2 class="font-bold text-gray-800">Pengaturan Kelas</h2>
+                <p class="text-xs text-gray-500">
+                    Pisahkan kelas dengan titik koma (;). Contoh:
+                    <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">ase11;ase12</code>.
+                    Daftar ini dipakai siswa saat registrasi dan menjadi pembeda kelas di sistem.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                @foreach($kelasList as $kelas)
+                    <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">{{ $kelas }}</span>
+                @endforeach
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('dosen.mahasiswa.kelas') }}" class="flex flex-wrap items-center gap-2">
+            @csrf
+            <input type="text" name="kelas" value="{{ old('kelas', $kelasRaw) }}"
+                   placeholder="ase11;ase12"
+                   class="flex-1 min-w-[16rem] px-4 py-2.5 border rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-400 @error('kelas') border-red-400 bg-red-50 @else border-gray-300 @enderror">
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow">
+                Simpan Kelas
+            </button>
+        </form>
+        @error('kelas')
+            <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div class="px-6 py-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-bold text-gray-800">Total: {{ $mahasiswas->count() }} mahasiswa</h2>
@@ -51,14 +84,25 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @forelse($mahasiswas as $i => $mhs)
+                    @forelse($groups as $kelas => $students)
+                    <tr class="bg-gray-50/80">
+                        <td colspan="6" class="px-5 py-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">{{ $kelas }}</span>
+                                <span class="text-xs text-gray-500">{{ $students->count() }} mahasiswa</span>
+                            </div>
+                        </td>
+                    </tr>
+                    @foreach($students as $mhs)
                     <tr class="hover:bg-gray-50 transition">
-                        <td class="px-5 py-3 text-gray-500">{{ $i + 1 }}</td>
+                        <td class="px-5 py-3 text-gray-500">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3">
                             <div class="flex items-center gap-3">
                                 @if($mhs->foto_wajah)
                                     <img src="{{ asset($mhs->foto_wajah) }}" alt="Foto {{ $mhs->name }}"
-                                         class="w-9 h-9 rounded-full object-cover border-2 border-blue-200 flex-shrink-0">
+                                         data-nama="{{ $mhs->name }}"
+                                         title="Klik untuk preview foto"
+                                         class="foto-trigger cursor-zoom-in w-9 h-9 rounded-full object-cover border-2 border-blue-200 flex-shrink-0 hover:border-blue-400 transition">
                                 @else
                                     <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0">
                                         {{ strtoupper(mb_substr($mhs->name, 0, 1)) }}
@@ -84,18 +128,10 @@
                                    class="text-xs bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1.5 rounded-lg transition font-semibold">
                                     Edit Profil
                                 </a>
-                                <form method="POST" action="{{ route('dosen.mahasiswa.destroy', $mhs->id) }}"
-                                      onsubmit="return confirm('Hapus mahasiswa ini? Semua data ujian dan jawabannya juga akan terhapus dan tidak bisa dikembalikan.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
-                                        Hapus
-                                    </button>
-                                </form>
                             </div>
                         </td>
                     </tr>
+                    @endforeach
                     @empty
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center text-gray-400">
@@ -111,6 +147,8 @@
             </table>
         </div>
     </div>
+
+    @include('partials.foto-modal')
 
 </div>
 @endsection

@@ -3,24 +3,31 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
     public function showRegister()
     {
-        return view('auth.register');
+        $kelasOptions = Setting::kelasList();
+
+        return view('auth.register', compact('kelasOptions'));
     }
 
     public function register(Request $request)
     {
+        $kelasOptions = Setting::kelasList();
+
         $request->validate([
             'name'       => 'required|string|max:100',
             'nim'        => 'required|string|max:20|unique:users,nim',
+            'kelas'      => ['required', 'string', Rule::in($kelasOptions)],
             'email'      => 'required|email|unique:users,email',
             'password'   => ['required', 'confirmed', Password::min(6)],
             'foto_wajah' => 'required|string',
@@ -28,6 +35,8 @@ class AuthController extends Controller
             'name.required'      => 'Nama wajib diisi.',
             'nim.required'       => 'NIM wajib diisi.',
             'nim.unique'         => 'NIM sudah terdaftar.',
+            'kelas.required'     => 'Kelas wajib dipilih.',
+            'kelas.in'           => 'Kelas yang dipilih tidak valid.',
             'email.required'     => 'Email wajib diisi.',
             'email.unique'       => 'Email sudah terdaftar.',
             'password.required'  => 'Password wajib diisi.',
@@ -49,6 +58,7 @@ class AuthController extends Controller
         $user = User::create([
             'name'       => $request->name,
             'nim'        => $request->nim,
+            'kelas'      => $request->kelas,
             'email'      => $request->email,
             'password'   => Hash::make($request->password),
             'role'       => 'mahasiswa',

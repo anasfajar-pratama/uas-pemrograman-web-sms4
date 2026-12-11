@@ -100,6 +100,35 @@ unset($__errorArgs, $__bag); ?>
                 </div>
 
                 <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Kelas <span class="text-red-500">*</span></label>
+                    <select name="kelas"
+                            class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-500 <?php $__errorArgs = ['kelas'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> border-red-400 bg-red-50 <?php else: ?> border-gray-300 <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+                        <option value="" disabled <?php echo e(old('kelas') ? '' : 'selected'); ?>>-- Pilih Kelas --</option>
+                        <?php $__currentLoopData = $kelasOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $kelas): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <option value="<?php echo e($kelas); ?>" <?php if(old('kelas') === $kelas): echo 'selected'; endif; ?>><?php echo e($kelas); ?></option>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </select>
+                    <?php $__errorArgs = ['kelas'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <p class="mt-1 text-xs text-red-600"><?php echo e($message); ?></p> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                    <?php if(empty($kelasOptions)): ?>
+                        <p class="mt-1 text-xs text-red-600">Belum ada kelas yang tersedia. Hubungi dosen.</p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-4">
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email <span class="text-red-500">*</span></label>
                     <input type="email" name="email" value="<?php echo e(old('email')); ?>"
                            placeholder="email@kampus.ac.id"
