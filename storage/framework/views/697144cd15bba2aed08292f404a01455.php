@@ -10,12 +10,26 @@
             <p class="text-sm text-gray-500">Pemantauan Ujian Akhir Semester — Pemrograman Web</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <a href="<?php echo e(route('dosen.mahasiswa.index')); ?>"
+               class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Mahasiswa
+            </a>
             <a href="<?php echo e(route('dosen.ujian.index')); ?>"
                class="text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 Kelola Ujian
+            </a>
+            <a href="<?php echo e(route('dosen.password.index')); ?>"
+               class="text-sm bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+                Ubah Password
             </a>
             <a href="<?php echo e(route('dosen.export')); ?>"
                class="text-sm bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
@@ -113,14 +127,18 @@
                             <?php endif; ?>
                         </td>
                         <td class="px-5 py-3">
-                            <?php if($session): ?>
-                            <a href="<?php echo e(route('dosen.detail', ['id' => $mhs->id, 'exam_id' => $session->exam_id])); ?>"
-                               class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
-                                Lihat Jawaban
-                            </a>
-                            <?php else: ?>
-                            <span class="text-xs text-gray-400">—</span>
-                            <?php endif; ?>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <?php if($session): ?>
+                                <a href="<?php echo e(route('dosen.detail', ['id' => $mhs->id, 'exam_id' => $session->exam_id])); ?>"
+                                   class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
+                                    Lihat Jawaban
+                                </a>
+                                <?php endif; ?>
+                                <a href="<?php echo e(route('dosen.mahasiswa.show', $mhs->id)); ?>"
+                                   class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg transition font-semibold">
+                                    Profil
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>

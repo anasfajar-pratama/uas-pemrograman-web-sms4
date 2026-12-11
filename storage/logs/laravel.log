@@ -1529,3 +1529,47 @@
 #9 F:/uas-pemrograman-web/artisan(24): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
 #10 {main}
 "} 
+[2026-12-12 01:25:23] production.ERROR: Kunci Jawaban!F8 -> Formula Error: Unexpected operator '=' {"userId":1,"exception":"[object] (PhpOffice\\PhpSpreadsheet\\Calculation\\Exception(code: 0): Kunci Jawaban!F8 -> Formula Error: Unexpected operator '=' at F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php:608)
+[stacktrace]
+#0 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1603): PhpOffice/PhpSpreadsheet/Cell/Cell->getCalculatedValue()
+#1 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1769): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCellFormula(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), '==', Object(PhpOffice/PhpSpreadsheet/Cell/Cell))
+#2 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1513): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCell(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Cell/Cell), 'F8', Array)
+#3 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(107): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeSheetData(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array)
+#4 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx.php(446): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeWorksheet(Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array, false)
+#5 F:/uas-pemrograman-web/app/Http/Controllers/Dosen/ExamQuestionController.php(363): PhpOffice/PhpSpreadsheet/Writer/Xlsx->save('php://output')
+#6 F:/uas-pemrograman-web/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(244): App/Http/Controllers/Dosen/ExamQuestionController->App/Http/Controllers/Dosen/{closure}()
+#7 F:/uas-pemrograman-web/vendor/symfony/http-foundation/StreamedResponse.php(125): Illuminate/Routing/ResponseFactory->Illuminate/Routing/{closure}()
+#8 C:/Users/anasd/AppData/Local/Temp/commandcode/F--uas-pemrograman-web/08ceb7d5-1d04-4c44-9dd6-9ff571b437d0/scratchpad/test_answer_key.php(29): Symfony/Component/HttpFoundation/StreamedResponse->sendContent()
+#9 {main}
+
+[previous exception] [object] (PhpOffice\\PhpSpreadsheet\\Calculation\\Exception(code: 0): Formula Error: Unexpected operator '=' at F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Calculation/Calculation.php:585)
+[stacktrace]
+#0 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php(470): PhpOffice/PhpSpreadsheet/Calculation/Calculation->calculateCellValue(Object(PhpOffice/PhpSpreadsheet/Cell/Cell), true)
+#1 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1603): PhpOffice/PhpSpreadsheet/Cell/Cell->getCalculatedValue()
+#2 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1769): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCellFormula(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), '==', Object(PhpOffice/PhpSpreadsheet/Cell/Cell))
+#3 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1513): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCell(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Cell/Cell), 'F8', Array)
+#4 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(107): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeSheetData(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array)
+#5 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx.php(446): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeWorksheet(Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array, false)
+#6 F:/uas-pemrograman-web/app/Http/Controllers/Dosen/ExamQuestionController.php(363): PhpOffice/PhpSpreadsheet/Writer/Xlsx->save('php://output')
+#7 F:/uas-pemrograman-web/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(244): App/Http/Controllers/Dosen/ExamQuestionController->App/Http/Controllers/Dosen/{closure}()
+#8 F:/uas-pemrograman-web/vendor/symfony/http-foundation/StreamedResponse.php(125): Illuminate/Routing/ResponseFactory->Illuminate/Routing/{closure}()
+#9 C:/Users/anasd/AppData/Local/Temp/commandcode/F--uas-pemrograman-web/08ceb7d5-1d04-4c44-9dd6-9ff571b437d0/scratchpad/test_answer_key.php(29): Symfony/Component/HttpFoundation/StreamedResponse->sendContent()
+#10 {main}
+
+[previous exception] [object] (PhpOffice\\PhpSpreadsheet\\Calculation\\Exception(code: 0): Formula Error: Unexpected operator '=' at F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Calculation/Calculation.php:2685)
+[stacktrace]
+#0 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Calculation/Calculation.php(1621): PhpOffice/PhpSpreadsheet/Calculation/Calculation->raiseFormulaError('Formula Error: ...')
+#1 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Calculation/Calculation.php(783): PhpOffice/PhpSpreadsheet/Calculation/Calculation->internalParseFormula('=', Object(PhpOffice/PhpSpreadsheet/Cell/Cell))
+#2 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Calculation/Calculation.php(557): PhpOffice/PhpSpreadsheet/Calculation/Calculation->_calculateFormulaValue('=', 'F8', Object(PhpOffice/PhpSpreadsheet/Cell/Cell))
+#3 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/Cell.php(470): PhpOffice/PhpSpreadsheet/Calculation/Calculation->calculateCellValue(Object(PhpOffice/PhpSpreadsheet/Cell/Cell), true)
+#4 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1603): PhpOffice/PhpSpreadsheet/Cell/Cell->getCalculatedValue()
+#5 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1769): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCellFormula(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), '==', Object(PhpOffice/PhpSpreadsheet/Cell/Cell))
+#6 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(1513): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeCell(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Cell/Cell), 'F8', Array)
+#7 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Worksheet.php(107): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeSheetData(Object(PhpOffice/PhpSpreadsheet/Shared/XMLWriter), Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array)
+#8 F:/uas-pemrograman-web/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx.php(446): PhpOffice/PhpSpreadsheet/Writer/Xlsx/Worksheet->writeWorksheet(Object(PhpOffice/PhpSpreadsheet/Worksheet/Worksheet), Array, false)
+#9 F:/uas-pemrograman-web/app/Http/Controllers/Dosen/ExamQuestionController.php(363): PhpOffice/PhpSpreadsheet/Writer/Xlsx->save('php://output')
+#10 F:/uas-pemrograman-web/vendor/laravel/framework/src/Illuminate/Routing/ResponseFactory.php(244): App/Http/Controllers/Dosen/ExamQuestionController->App/Http/Controllers/Dosen/{closure}()
+#11 F:/uas-pemrograman-web/vendor/symfony/http-foundation/StreamedResponse.php(125): Illuminate/Routing/ResponseFactory->Illuminate/Routing/{closure}()
+#12 C:/Users/anasd/AppData/Local/Temp/commandcode/F--uas-pemrograman-web/08ceb7d5-1d04-4c44-9dd6-9ff571b437d0/scratchpad/test_answer_key.php(29): Symfony/Component/HttpFoundation/StreamedResponse->sendContent()
+#13 {main}
+"} 

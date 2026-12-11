@@ -11,6 +11,13 @@
             <p class="text-sm text-gray-500">Pemantauan Ujian Akhir Semester — Pemrograman Web</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <a href="{{ route('dosen.mahasiswa.index') }}"
+               class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Mahasiswa
+            </a>
             <a href="{{ route('dosen.ujian.index') }}"
                class="text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -127,9 +134,9 @@
                                     Lihat Jawaban
                                 </a>
                                 @endif
-                                <a href="{{ route('dosen.password.index') }}#mhs-{{ $mhs->id }}"
+                                <a href="{{ route('dosen.mahasiswa.show', $mhs->id) }}"
                                    class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg transition font-semibold">
-                                    Ubah Password
+                                    Profil
                                 </a>
                             </div>
                         </td>

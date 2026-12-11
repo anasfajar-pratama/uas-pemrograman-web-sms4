@@ -31,6 +31,25 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
                     <span class="font-bold text-sm sm:text-base">Test Pemrograman</span>
+
+                    <?php if(auth()->guard()->check()): ?>
+                        <?php if(auth()->user()->isDosen()): ?>
+                            <nav class="hidden md:flex items-center gap-1 ml-6 text-sm">
+                                <a href="<?php echo e(route('dosen.dashboard')); ?>"
+                                   class="px-3 py-1.5 rounded-lg transition <?php echo e(request()->routeIs('dosen.dashboard') ? 'bg-blue-800 font-semibold' : 'hover:bg-blue-800/60'); ?>">
+                                    Dashboard
+                                </a>
+                                <a href="<?php echo e(route('dosen.mahasiswa.index')); ?>"
+                                   class="px-3 py-1.5 rounded-lg transition <?php echo e(request()->routeIs('dosen.mahasiswa.*') ? 'bg-blue-800 font-semibold' : 'hover:bg-blue-800/60'); ?>">
+                                    Mahasiswa
+                                </a>
+                                <a href="<?php echo e(route('dosen.ujian.index')); ?>"
+                                   class="px-3 py-1.5 rounded-lg transition <?php echo e(request()->routeIs('dosen.ujian.*') ? 'bg-blue-800 font-semibold' : 'hover:bg-blue-800/60'); ?>">
+                                    Kelola Ujian
+                                </a>
+                            </nav>
+                        <?php endif; ?>
+                    <?php endif; ?>
                 </div>
                 <div class="flex items-center gap-4">
                     <?php if(auth()->guard()->check()): ?>

@@ -7,8 +7,12 @@ use App\Models\Exam;
 use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ExamQuestionController extends Controller
@@ -257,6 +261,121 @@ class ExamQuestionController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['file' => 'Gagal membaca file: ' . $e->getMessage()])->withInput();
         }
+    }
+
+    public function downloadAnswerKey(int $examId)
+    {
+        $exam = $this->getExam($examId);
+        $questions = $exam->questions()->orderBy('number')->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Kunci Jawaban');
+
+        $lastColumn = 'K';
+
+        $sheet->setCellValue('A1', 'KUNCI JAWABAN — ' . $exam->name);
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $sheet->setCellValue('A2', "Kode Ujian: {$exam->code} | Durasi: {$exam->duration_minutes} menit | Jumlah Soal: {$questions->count()} | Total Poin: {$questions->sum('points')}");
+        $sheet->mergeCells("A2:{$lastColumn}2");
+        $sheet->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
+        $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $headers = ['No', 'Section', 'Tipe', 'Soal', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Kunci Jawaban', 'Keywords', 'Poin'];
+        $sheet->fromArray([$headers], null, 'A4');
+
+        $row = 5;
+        foreach ($questions as $question) {
+            $options = $question->options ?? [];
+            $answerKey = $question->answer_key;
+
+            if ($question->type === 'pilihan_ganda') {
+                $letter = strtoupper(trim((string) $question->answer_key));
+                $optionText = $options[$letter] ?? null;
+                $answerKey = $optionText ? "{$letter}. {$optionText}" : $letter;
+            }
+
+            $values = [
+                $question->number,
+                $question->section_label,
+                $question->type_label,
+                $question->question_text,
+                $options['A'] ?? '',
+                $options['B'] ?? '',
+                $options['C'] ?? '',
+                $options['D'] ?? '',
+                $answerKey,
+                is_array($question->keywords) ? implode(', ', $question->keywords) : '',
+                $question->points,
+            ];
+
+            $column = 'A';
+            foreach ($values as $value) {
+                if (is_int($value) || is_float($value)) {
+                    $sheet->setCellValue($column . $row, $value);
+                } else {
+                    $sheet->setCellValueExplicit($column . $row, (string) $value, DataType::TYPE_STRING);
+                }
+
+                $column++;
+            }
+
+            $row++;
+        }
+
+        $lastRow = max($row - 1, 4);
+
+        $sheet->getStyle("A4:{$lastColumn}4")->applyFromArray([
+            'font' => ['bold' => true],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'DBEAFE']],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical'   => Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+
+        if ($lastRow > 4) {
+            $sheet->getStyle("A4:{$lastColumn}{$lastRow}")
+                ->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+            $sheet->getStyle("A5:{$lastColumn}{$lastRow}")
+                ->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+            $sheet->getStyle("D5:J{$lastRow}")->getAlignment()->setWrapText(true);
+            $sheet->getStyle("I5:I{$lastRow}")->getFont()->setBold(true);
+            $sheet->getStyle("I5:I{$lastRow}")->getFont()->getColor()->setRGB('047857');
+        }
+
+        $widths = [
+            'A' => 6,
+            'B' => 10,
+            'C' => 14,
+            'D' => 55,
+            'E' => 28,
+            'F' => 28,
+            'G' => 28,
+            'H' => 28,
+            'I' => 40,
+            'J' => 30,
+            'K' => 7,
+        ];
+
+        foreach ($widths as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $sheet->getRowDimension(4)->setRowHeight(22);
+        $sheet->freezePane('A5');
+
+        $filename = "kunci_jawaban_{$exam->code}.xlsx";
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function downloadTemplate(int $examId)

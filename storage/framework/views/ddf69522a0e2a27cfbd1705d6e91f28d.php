@@ -64,6 +64,8 @@
                        class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg transition font-semibold">Detail</a>
                     <a href="<?php echo e(route('dosen.ujian.soal.index', $exam->id)); ?>"
                        class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition font-semibold">Soal</a>
+                    <a href="<?php echo e(route('dosen.ujian.soal.kunci', $exam->id)); ?>"
+                       class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg transition font-semibold">Kunci Jawaban</a>
                     <a href="<?php echo e(route('dosen.ujian.edit', $exam->id)); ?>"
                        class="text-xs bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-2 rounded-lg transition font-semibold">Edit</a>
                     <form method="POST" action="<?php echo e(route('dosen.ujian.toggle', $exam->id)); ?>">
@@ -98,4 +100,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH F:\uas-pemrograman-web\resources\views/dosen/ujian/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH F:\uas-pemrograman-web\resources\views\dosen\ujian\index.blade.php ENDPATH**/ ?>
