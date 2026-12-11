@@ -258,6 +258,82 @@ class StudentExamController extends Controller
             ->orderBy('question_id')
             ->get();
 
-        return view('exam.hasil', compact('exam', 'session', 'answers'));
+        [$ranking, $totalPoints] = $this->buildRanking($exam);
+        $myRow = $ranking->first(fn ($row) => $row['user']->id === $user->id);
+
+        return view('exam.hasil', compact(
+            'exam',
+            'session',
+            'answers',
+            'ranking',
+            'totalPoints',
+            'myRow'
+        ));
+    }
+
+    public function peringkatIndex()
+    {
+        $user = Auth::user();
+
+        $sessions = ExamSession::with('exam')
+            ->where('user_id', $user->id)
+            ->whereNotNull('finished_at')
+            ->orderByDesc('finished_at')
+            ->get();
+
+        $history = $sessions->map(function (ExamSession $session) use ($user) {
+            [$ranking, $totalPoints] = $this->buildRanking($session->exam);
+
+            $myRow = $ranking->first(fn ($row) => $row['user']->id === $user->id);
+
+            return [
+                'exam'         => $session->exam,
+                'session'      => $session,
+                'score'        => $myRow['score'] ?? 0,
+                'rank'         => $myRow['rank'] ?? null,
+                'participants' => $ranking->count(),
+                'total_points' => $totalPoints,
+            ];
+        });
+
+        return view('exam.peringkat', compact('history'));
+    }
+
+    private function buildRanking(Exam $exam): array
+    {
+        $questionIds = $exam->questions()->pluck('id');
+        $totalPoints = (int) $exam->questions()->sum('points');
+
+        $scores = Answer::query()
+            ->selectRaw('user_id, SUM(estimated_score) as total_score')
+            ->whereIn('question_id', $questionIds)
+            ->groupBy('user_id')
+            ->get()
+            ->mapWithKeys(fn ($row) => [$row->user_id => (float) $row->total_score]);
+
+        $ranking = ExamSession::with('user')
+            ->where('exam_id', $exam->id)
+            ->whereNotNull('finished_at')
+            ->get()
+            ->map(function (ExamSession $session) use ($scores) {
+                return [
+                    'session'     => $session,
+                    'user'        => $session->user,
+                    'score'       => round($scores->get($session->user_id, 0), 1),
+                    'finished_at' => $session->finished_at->timestamp,
+                ];
+            })
+            ->sortBy([
+                ['score', 'desc'],
+                ['finished_at', 'asc'],
+            ])
+            ->values()
+            ->map(function (array $row, int $index) {
+                $row['rank'] = $index + 1;
+
+                return $row;
+            });
+
+        return [$ranking, $totalPoints];
     }
 }

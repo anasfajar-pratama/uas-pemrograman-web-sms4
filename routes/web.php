@@ -31,6 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware(['auth', 'role:mahasiswa'])->prefix('ujian')->name('ujian.')->group(function () {
     Route::get('/masuk',                  [StudentExamController::class, 'showEnterCode'])->name('enter-code');
     Route::post('/masuk',                 [StudentExamController::class, 'enterCode'])->name('submit-code');
+    Route::get('/peringkat',              [StudentExamController::class, 'peringkatIndex'])->name('peringkat');
     Route::get('/{examCode}',             [StudentExamController::class, 'index'])->name('index');
     Route::post('/{examCode}/jawab',      [StudentExamController::class, 'saveAnswer'])->name('jawab');
     Route::post('/{examCode}/sync-timer', [StudentExamController::class, 'syncTimer'])->name('sync-timer');

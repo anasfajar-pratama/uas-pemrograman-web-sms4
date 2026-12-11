@@ -35,5 +35,12 @@
         <p>Belum punya akun? <a href="{{ route('register') }}" class="text-blue-600 font-semibold hover:underline">Daftar di sini</a></p>
     </div>
 
+    <div class="mt-4 text-center">
+        <a href="{{ route('ujian.peringkat') }}"
+           class="inline-flex items-center gap-2 bg-white border border-gray-200 hover:border-blue-300 text-gray-700 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+            🏆 Riwayat Peringkat
+        </a>
+    </div>
+
 </div>
 @endsection

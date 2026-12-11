@@ -39,6 +39,57 @@
         </div>
     </div>
 
+    {{-- Peringkat --}}
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="font-bold text-gray-800">Peringkat Ujian</h2>
+                <p class="text-xs text-gray-500">Diurutkan dari poin tertinggi ke terendah.</p>
+            </div>
+            @if($myRow)
+                <span class="px-3 py-1.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                    Peringkat Anda: #{{ $myRow['rank'] }} dari {{ $ranking->count() }}
+                </span>
+            @endif
+        </div>
+
+        <div class="divide-y divide-gray-100">
+            @forelse($ranking as $row)
+                @php $isMe = $row['user']->id === auth()->id(); @endphp
+                <div class="px-5 py-3 flex items-center gap-3 {{ $isMe ? 'bg-blue-50' : '' }}">
+                    <div class="w-8 flex-shrink-0 text-center font-black {{ $row['rank'] === 1 ? 'text-yellow-500' : ($row['rank'] === 2 ? 'text-gray-500' : ($row['rank'] === 3 ? 'text-amber-700' : 'text-gray-400')) }}">
+                        {{ $row['rank'] }}
+                    </div>
+
+                    @if($row['user']->foto_wajah)
+                        <img src="{{ asset($row['user']->foto_wajah) }}" alt="Foto {{ $row['user']->name }}"
+                             class="w-9 h-9 rounded-full object-cover border-2 border-blue-200 flex-shrink-0">
+                    @else
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0">
+                            {{ strtoupper(mb_substr($row['user']->name, 0, 1)) }}
+                        </div>
+                    @endif
+
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold truncate {{ $isMe ? 'text-blue-700' : 'text-gray-800' }}">
+                            {{ $row['user']->name }}
+                            @if($isMe)<span class="text-xs font-normal text-blue-500">(Anda)</span>@endif
+                        </p>
+                    </div>
+
+                    <div class="flex-shrink-0 text-right">
+                        <span class="text-sm font-bold text-gray-700">{{ $row['score'] }}</span>
+                        <span class="text-xs text-gray-400">/ {{ $totalPoints }} poin</span>
+                    </div>
+                </div>
+            @empty
+                <div class="px-5 py-8 text-center text-gray-400 text-sm">
+                    Belum ada peserta yang menyelesaikan ujian ini.
+                </div>
+            @endforelse
+        </div>
+    </div>
+
     {{-- Alasan Nilai --}}
     <div class="bg-white rounded-2xl shadow-sm border p-5 mb-6">
         <h2 class="font-bold text-gray-800 mb-2">Alasan Nilai yang Diharapkan</h2>
@@ -83,10 +134,14 @@
         @endforeach
     </div>
 
-    <div class="mt-4 text-center">
+    <div class="mt-4 text-center flex flex-wrap justify-center gap-2">
         <a href="{{ route('ujian.enter-code') }}"
            class="inline-block text-sm bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl transition font-semibold shadow">
             ← Kembali ke Daftar Ujian
+        </a>
+        <a href="{{ route('ujian.peringkat') }}"
+           class="inline-block text-sm bg-white border border-gray-200 hover:border-blue-300 text-gray-700 px-6 py-2.5 rounded-xl transition font-semibold shadow-sm">
+            🏆 Riwayat Peringkat
         </a>
     </div>
 

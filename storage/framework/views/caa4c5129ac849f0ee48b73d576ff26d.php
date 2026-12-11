@@ -39,6 +39,61 @@
     </div>
 
     
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="font-bold text-gray-800">Peringkat Ujian</h2>
+                <p class="text-xs text-gray-500">Diurutkan dari poin tertinggi ke terendah.</p>
+            </div>
+            <?php if($myRow): ?>
+                <span class="px-3 py-1.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                    Peringkat Anda: #<?php echo e($myRow['rank']); ?> dari <?php echo e($ranking->count()); ?>
+
+                </span>
+            <?php endif; ?>
+        </div>
+
+        <div class="divide-y divide-gray-100">
+            <?php $__empty_1 = true; $__currentLoopData = $ranking; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <?php $isMe = $row['user']->id === auth()->id(); ?>
+                <div class="px-5 py-3 flex items-center gap-3 <?php echo e($isMe ? 'bg-blue-50' : ''); ?>">
+                    <div class="w-8 flex-shrink-0 text-center font-black <?php echo e($row['rank'] === 1 ? 'text-yellow-500' : ($row['rank'] === 2 ? 'text-gray-500' : ($row['rank'] === 3 ? 'text-amber-700' : 'text-gray-400'))); ?>">
+                        <?php echo e($row['rank']); ?>
+
+                    </div>
+
+                    <?php if($row['user']->foto_wajah): ?>
+                        <img src="<?php echo e(asset($row['user']->foto_wajah)); ?>" alt="Foto <?php echo e($row['user']->name); ?>"
+                             class="w-9 h-9 rounded-full object-cover border-2 border-blue-200 flex-shrink-0">
+                    <?php else: ?>
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0">
+                            <?php echo e(strtoupper(mb_substr($row['user']->name, 0, 1))); ?>
+
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold truncate <?php echo e($isMe ? 'text-blue-700' : 'text-gray-800'); ?>">
+                            <?php echo e($row['user']->name); ?>
+
+                            <?php if($isMe): ?><span class="text-xs font-normal text-blue-500">(Anda)</span><?php endif; ?>
+                        </p>
+                    </div>
+
+                    <div class="flex-shrink-0 text-right">
+                        <span class="text-sm font-bold text-gray-700"><?php echo e($row['score']); ?></span>
+                        <span class="text-xs text-gray-400">/ <?php echo e($totalPoints); ?> poin</span>
+                    </div>
+                </div>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                <div class="px-5 py-8 text-center text-gray-400 text-sm">
+                    Belum ada peserta yang menyelesaikan ujian ini.
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    
     <div class="bg-white rounded-2xl shadow-sm border p-5 mb-6">
         <h2 class="font-bold text-gray-800 mb-2">Alasan Nilai yang Diharapkan</h2>
         <p class="text-sm text-gray-600 whitespace-pre-line"><?php echo e($session->grade_reason); ?></p>
@@ -86,10 +141,14 @@
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
     </div>
 
-    <div class="mt-4 text-center">
+    <div class="mt-4 text-center flex flex-wrap justify-center gap-2">
         <a href="<?php echo e(route('ujian.enter-code')); ?>"
            class="inline-block text-sm bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl transition font-semibold shadow">
             ← Kembali ke Daftar Ujian
+        </a>
+        <a href="<?php echo e(route('ujian.peringkat')); ?>"
+           class="inline-block text-sm bg-white border border-gray-200 hover:border-blue-300 text-gray-700 px-6 py-2.5 rounded-xl transition font-semibold shadow-sm">
+            🏆 Riwayat Peringkat
         </a>
     </div>
 

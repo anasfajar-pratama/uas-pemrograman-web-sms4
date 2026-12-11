@@ -1,4 +1,4 @@
-<?php if (! $__env->hasRenderedOnce('76f54b3d-234d-4cc8-ba36-5b762ee2739b')): $__env->markAsRenderedOnce('76f54b3d-234d-4cc8-ba36-5b762ee2739b'); ?>
+<?php if (! $__env->hasRenderedOnce('e26fb4eb-e78d-4bfb-8fde-750cf0b6ccba')): $__env->markAsRenderedOnce('e26fb4eb-e78d-4bfb-8fde-750cf0b6ccba'); ?>
     
     <div id="foto-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
          onclick="if (event.target === this) closeFotoModal()">
