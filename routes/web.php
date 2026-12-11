@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
         Route::get('/{id}/profil', [DosenMahasiswaController::class, 'show'])->name('show');
         Route::get('/{id}/edit',   [DosenMahasiswaController::class, 'edit'])->name('edit');
         Route::put('/{id}',        [DosenMahasiswaController::class, 'update'])->name('update');
+        Route::delete('/{id}',     [DosenMahasiswaController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('ujian')->name('ujian.')->group(function () {

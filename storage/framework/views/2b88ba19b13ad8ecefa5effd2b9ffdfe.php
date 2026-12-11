@@ -84,6 +84,15 @@
                                    class="text-xs bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1.5 rounded-lg transition font-semibold">
                                     Edit Profil
                                 </a>
+                                <form method="POST" action="<?php echo e(route('dosen.mahasiswa.destroy', $mhs->id)); ?>"
+                                      onsubmit="return confirm('Hapus mahasiswa ini? Semua data ujian dan jawabannya juga akan terhapus dan tidak bisa dikembalikan.')">
+                                    <?php echo csrf_field(); ?>
+                                    <?php echo method_field('DELETE'); ?>
+                                    <button type="submit"
+                                            class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition font-semibold">
+                                        Hapus
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

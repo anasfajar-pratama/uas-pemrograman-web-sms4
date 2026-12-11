@@ -14,15 +14,19 @@ class DosenController extends Controller
 {
     public function dashboard()
     {
-        $mahasiswas = User::where('role', 'mahasiswa')
+        $semuaMahasiswas = User::where('role', 'mahasiswa')
             ->with('examSession')
             ->orderBy('name')
             ->get();
 
-        $totalMahasiswa  = $mahasiswas->count();
-        $sudahSelesai    = $mahasiswas->filter(fn($m) => $m->examSession?->isFinished())->count();
-        $sedangUjian     = $mahasiswas->filter(fn($m) => $m->examSession && !$m->examSession->isFinished())->count();
-        $belumMulai      = $mahasiswas->filter(fn($m) => !$m->examSession)->count();
+        $totalMahasiswa  = $semuaMahasiswas->count();
+        $sudahSelesai    = $semuaMahasiswas->filter(fn($m) => $m->examSession?->isFinished())->count();
+        $sedangUjian     = $semuaMahasiswas->filter(fn($m) => $m->examSession && !$m->examSession->isFinished())->count();
+        $belumMulai      = $semuaMahasiswas->filter(fn($m) => !$m->examSession)->count();
+
+        $mahasiswas = $semuaMahasiswas
+            ->filter(fn($m) => $m->examSession && !$m->examSession->isFinished())
+            ->values();
 
         return view('dosen.dashboard', compact(
             'mahasiswas',

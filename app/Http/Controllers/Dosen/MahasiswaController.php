@@ -104,6 +104,24 @@ class MahasiswaController extends Controller
             ->with('success', "Profil mahasiswa \"{$mahasiswa->name}\" berhasil diperbarui.");
     }
 
+    public function destroy(int $id)
+    {
+        $mahasiswa = User::where('role', 'mahasiswa')->findOrFail($id);
+        $nama = $mahasiswa->name;
+
+        if ($mahasiswa->foto_wajah) {
+            $fotoPath = dirname($_SERVER['DOCUMENT_ROOT']) . '/public_html/' . $mahasiswa->foto_wajah;
+            if (is_file($fotoPath)) {
+                @unlink($fotoPath);
+            }
+        }
+
+        $mahasiswa->delete();
+
+        return redirect()->route('dosen.mahasiswa.index')
+            ->with('success', "Mahasiswa \"{$nama}\" berhasil dihapus.");
+    }
+
     private function simpanFotoWajah(UploadedFile $file): string
     {
         $uploadDir = dirname($_SERVER['DOCUMENT_ROOT']) . '/public_html/uploads/foto-wajah/';
