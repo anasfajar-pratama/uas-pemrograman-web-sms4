@@ -34,7 +34,8 @@
       "Shell(php artisan tinker --execute=\"App\\Models\\Question::where('type','pilihan_ganda')->take(3)->get()->each(function($q){ echo $q->number.' | '.$q->answer_key.' | '.json_encode($q->options).PHP_EOL; });\")",
       "Shell(php artisan serve --host=127.0.0.1 --port=8123)",
       "Shell(php artisan tinker --execute=\"echo optional(App\\Models\\User::where('role','mahasiswa')->first())->id ?: 'none'; echo '|'; echo optional(App\\Models\\Exam::first())->id ?: 'none';\")",
-      "Shell(php artisan tinker --execute=\"echo 'exam1 owner: '.App\\Models\\Exam::find(1)->created_by.' | dosen id: '.App\\Models\\User::where('email','dosen@uas.ac.id')->value('id').' | mhs2: '.App\\Models\\User::find(2)->email;\")"
+      "Shell(php artisan tinker --execute=\"echo 'exam1 owner: '.App\\Models\\Exam::find(1)->created_by.' | dosen id: '.App\\Models\\User::where('email','dosen@uas.ac.id')->value('id').' | mhs2: '.App\\Models\\User::find(2)->email;\")",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8124)"
     ],
     "deny": [],
     "defaultMode": "default"
