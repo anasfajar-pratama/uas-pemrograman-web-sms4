@@ -15,11 +15,34 @@
     -ms-user-select: text;
     user-select: text;
 }
+.nav-question {
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+}
+.nav-question:hover {
+    background: #e5e7eb;
+}
+.nav-question.answered {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
+}
+.nav-question.current {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #bfdbfe;
+}
 </style>
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto">
+<div class="max-w-6xl mx-auto">
+
+    @php
+        $initialAnswered = $answers->filter(fn ($answer) => trim($answer->answer_text ?? '') !== '' || $answer->selected_option)->count();
+    @endphp
 
     {{-- Info Bar --}}
     <div class="bg-white border border-blue-200 rounded-2xl p-4 mb-6 flex flex-wrap gap-4 items-center justify-between shadow-sm">
@@ -31,7 +54,7 @@
             <span class="bg-gray-100 px-3 py-1 rounded-lg"><b>{{ $totalQuestions }}</b> soal</span>
             <span class="bg-gray-100 px-3 py-1 rounded-lg"><b>{{ $totalPoints }}</b> poin total</span>
             <span id="answered-badge" class="bg-green-100 text-green-700 px-3 py-1 rounded-lg font-semibold">
-                <span id="answered-count">{{ $answers->where('answer_text', '!=', '')->count() }}</span>/{{ $totalQuestions }} dijawab
+                <span id="answered-count">{{ $initialAnswered }}</span>/{{ $totalQuestions }} dijawab
             </span>
         </div>
     </div>
@@ -39,127 +62,173 @@
     {{-- Petunjuk --}}
     <div class="bg-blue-50 border-l-4 border-blue-500 px-5 py-3 rounded-r-xl mb-6 text-sm text-blue-800">
         <b>Petunjuk:</b>
-        Kerjakan semua soal. Klik <b>Simpan</b> di setiap soal untuk menyimpan jawaban.
-        Jawaban tersimpan otomatis saat Anda mengetik dan berpindah soal.
-        Setelah selesai, klik <b>Selesai Ujian</b> di bagian bawah.
+        Satu soal ditampilkan per halaman. Gunakan tombol <b>Mundur</b> / <b>Lanjut</b> atau klik nomor soal
+        untuk berpindah. Nomor <span class="font-semibold text-green-700">hijau</span> berarti sudah dijawab,
+        <span class="font-semibold text-gray-600">abu-abu</span> belum dijawab, dan
+        <span class="font-semibold text-blue-700">biru</span> adalah soal yang sedang aktif.
+        Jawaban tersimpan otomatis saat Anda berpindah soal.
     </div>
 
-    {{-- Questions --}}
-    @php
-        $sections = [
-            'teori'  => ['label' => 'Bagian — Teori',    'color' => 'blue'],
-            'logika' => ['label' => 'Bagian — Logika',   'color' => 'yellow'],
-            'coding' => ['label' => 'Bagian — Coding',   'color' => 'green'],
-        ];
-        $currentSection = null;
-    @endphp
+    <div class="grid gap-6 lg:grid-cols-4">
 
-    @foreach($questions as $question)
-        @if($currentSection !== $question->section)
-            @php $currentSection = $question->section; $sec = $sections[$currentSection] ?? ['label' => ucfirst($currentSection), 'color' => 'gray']; @endphp
-            <div class="mt-8 mb-4">
-                <span class="inline-block section-{{ $currentSection }} text-xs font-bold tracking-widest uppercase px-4 py-1.5 rounded-full">
-                    {{ $sec['label'] }}
+        {{-- Navigasi Soal --}}
+        <aside class="lg:col-span-1 bg-white border border-gray-200 rounded-2xl shadow-sm p-4 h-fit lg:sticky lg:top-20">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-gray-800 text-sm">Navigasi Soal</h2>
+                <span class="text-xs text-gray-500">
+                    <span id="answered-count-sidebar">{{ $initialAnswered }}</span>/{{ $totalQuestions }}
                 </span>
             </div>
-        @endif
 
-        @php
-            $answer = $answers[$question->id] ?? null;
-            $answered = $answer && trim($answer->answer_text ?? '') !== '';
-            if ($question->type === 'pilihan_ganda' && $answer && $answer->selected_option) {
-                $answered = true;
-            }
-        @endphp
+            <div class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-5 gap-2" id="question-nav">
+                @foreach($questions as $question)
+                    @php
+                        $navAnswer = $answers[$question->id] ?? null;
+                        $navAnswered = $navAnswer && (trim($navAnswer->answer_text ?? '') !== '' || $navAnswer->selected_option);
+                    @endphp
+                    <button type="button"
+                            class="nav-question h-9 rounded-lg text-xs font-bold transition {{ $navAnswered ? 'answered' : '' }}"
+                            data-index="{{ $loop->index }}"
+                            data-question-id="{{ $question->id }}"
+                            onclick="goToQuestion({{ $loop->index }})">
+                        {{ $question->number }}
+                    </button>
+                @endforeach
+            </div>
 
-        <div class="question-card bg-white border rounded-2xl p-5 mb-4 shadow-sm transition-all duration-200
-                    {{ $answered ? 'border-green-400' : 'border-gray-200' }}"
-             id="card-{{ $question->id }}">
-
-            {{-- Question Header --}}
-            <div class="flex items-start gap-3 mb-4">
-                <div class="flex-shrink-0 w-9 h-9 num-{{ $question->section }} rounded-full flex items-center justify-center text-white font-bold text-sm">
-                    {{ $question->number }}
+            <div class="mt-4 space-y-1.5 text-xs text-gray-500">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded bg-green-200 border border-green-300"></span> Sudah dijawab
                 </div>
-                <div class="flex-1">
-                    <div class="flex items-start justify-between gap-2">
-                        <p class="text-sm leading-relaxed text-gray-800 whitespace-pre-line">{{ $question->question_text }}</p>
-                        <div class="flex-shrink-0 flex items-center gap-2">
-                            <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-lg">{{ $question->type_label }}</span>
-                            <span class="text-xs font-bold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-lg">{{ $question->points }} poin</span>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded bg-gray-100 border border-gray-200"></span> Belum dijawab
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded bg-blue-600"></span> Soal aktif
+                </div>
+            </div>
+        </aside>
+
+        {{-- Area Soal --}}
+        <div class="lg:col-span-3">
+            <div id="question-stage" class="scroll-mt-24">
+                @foreach($questions as $question)
+                    @php
+                        $answer = $answers[$question->id] ?? null;
+                        $answered = $answer && (trim($answer->answer_text ?? '') !== '' || $answer->selected_option);
+                    @endphp
+
+                    <div class="question-card bg-white border rounded-2xl p-5 shadow-sm transition-all duration-200
+                                {{ $answered ? 'border-green-400' : 'border-gray-200' }} {{ $loop->first ? '' : 'hidden' }}"
+                         id="card-{{ $question->id }}"
+                         data-index="{{ $loop->index }}">
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="section-{{ $question->section }} text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full">
+                                Bagian — {{ $question->section_label }}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-400">
+                                Soal {{ $loop->iteration }} dari {{ $totalQuestions }}
+                            </span>
+                        </div>
+
+                        {{-- Question Header --}}
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="flex-shrink-0 w-9 h-9 num-{{ $question->section }} rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                {{ $question->number }}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="text-sm leading-relaxed text-gray-800 whitespace-pre-line">{{ $question->question_text }}</p>
+                                    <div class="flex-shrink-0 flex items-center gap-2">
+                                        <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-lg">{{ $question->type_label }}</span>
+                                        <span class="text-xs font-bold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-lg">{{ $question->points }} poin</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Answer Area --}}
+                        <div class="ml-12">
+                            @if($question->type === 'pilihan_ganda' && !empty($question->options))
+                                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Pilih jawaban Anda:</label>
+                                <div class="space-y-2">
+                                    @foreach($question->options as $letter => $optionText)
+                                    <label class="flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition hover:bg-blue-50 {{ ($answer && $answer->selected_option === $letter) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}"
+                                           id="option-{{ $question->id }}-{{ $letter }}">
+                                        <input type="radio" name="option_{{ $question->id }}" value="{{ $letter }}"
+                                               {{ ($answer && $answer->selected_option === $letter) ? 'checked' : '' }}
+                                               class="mt-1 option-radio"
+                                               data-question-id="{{ $question->id }}"
+                                               onchange="selectOption({{ $question->id }}, '{{ $letter }}')">
+                                        <div>
+                                            <span class="font-bold text-blue-700">{{ $letter }}.</span>
+                                            <span class="text-sm text-gray-700">{{ $optionText }}</span>
+                                        </div>
+                                    </label>
+                                    @endforeach
+                                </div>
+
+                            @elseif($question->type === 'coding')
+                                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jawaban Anda:</label>
+                                <textarea
+                                    id="answer-{{ $question->id }}"
+                                    class="answer-textarea w-full border rounded-xl p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 font-mono transition-colors {{ $answered ? 'border-green-400 bg-green-50' : 'border-gray-300' }}"
+                                    rows="8"
+                                    placeholder="Tuliskan kode Anda di sini..."
+                                    data-question-id="{{ $question->id }}"
+                                >{{ $answer->answer_text ?? '' }}</textarea>
+
+                            @else
+                                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jawaban Anda:</label>
+                                <textarea
+                                    id="answer-{{ $question->id }}"
+                                    class="answer-textarea w-full border rounded-xl p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors {{ $answered ? 'border-green-400 bg-green-50' : 'border-gray-300' }}"
+                                    rows="5"
+                                    placeholder="Tuliskan jawaban Anda di sini..."
+                                    data-question-id="{{ $question->id }}"
+                                >{{ $answer->answer_text ?? '' }}</textarea>
+                            @endif
+
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="save-status text-xs text-gray-400" id="status-{{ $question->id }}">
+                                    @if($answered) ✅ Tersimpan @else Belum dijawab @endif
+                                </span>
+                                <button type="button"
+                                        onclick="saveAnswer({{ $question->id }})"
+                                        class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg transition font-semibold">
+                                    💾 Simpan
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                @endforeach
             </div>
 
-            {{-- Answer Area --}}
-            <div class="ml-12">
-                @if($question->type === 'pilihan_ganda' && !empty($question->options))
-                    {{-- Multiple Choice --}}
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Pilih jawaban Anda:</label>
-                    <div class="space-y-2">
-                        @foreach($question->options as $letter => $optionText)
-                        <label class="flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition hover:bg-blue-50 {{ ($answer && $answer->selected_option === $letter) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}"
-                               id="option-{{ $question->id }}-{{ $letter }}">
-                            <input type="radio" name="option_{{ $question->id }}" value="{{ $letter }}"
-                                   {{ ($answer && $answer->selected_option === $letter) ? 'checked' : '' }}
-                                   class="mt-1 option-radio"
-                                   data-question-id="{{ $question->id }}"
-                                   onchange="selectOption({{ $question->id }}, '{{ $letter }}')">
-                            <div>
-                                <span class="font-bold text-blue-700">{{ $letter }}.</span>
-                                <span class="text-sm text-gray-700">{{ $optionText }}</span>
-                            </div>
-                        </label>
-                        @endforeach
-                    </div>
+            {{-- Tombol Mundur / Lanjut --}}
+            <div class="flex items-center justify-between gap-3 mt-5">
+                <button type="button" id="prev-btn" onclick="goPrev()"
+                        class="text-sm font-semibold px-5 py-2.5 rounded-xl transition bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    ← Mundur
+                </button>
+                <span id="position-indicator" class="text-xs font-semibold text-gray-500"></span>
+                <button type="button" id="next-btn" onclick="goNext()"
+                        class="text-sm font-bold px-6 py-2.5 rounded-xl transition text-white shadow bg-blue-600 hover:bg-blue-700">
+                    Lanjut →
+                </button>
+            </div>
 
-                @elseif($question->type === 'coding')
-                    {{-- Coding --}}
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jawaban Anda:</label>
-                    <textarea
-                        id="answer-{{ $question->id }}"
-                        class="answer-textarea w-full border rounded-xl p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 font-mono transition-colors {{ $answered ? 'border-green-400 bg-green-50' : 'border-gray-300' }}"
-                        rows="8"
-                        placeholder="Tuliskan kode Anda di sini..."
-                        data-question-id="{{ $question->id }}"
-                    >{{ $answer->answer_text ?? '' }}</textarea>
-
-                @else
-                    {{-- Isian / default --}}
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jawaban Anda:</label>
-                    <textarea
-                        id="answer-{{ $question->id }}"
-                        class="answer-textarea w-full border rounded-xl p-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors {{ $answered ? 'border-green-400 bg-green-50' : 'border-gray-300' }}"
-                        rows="5"
-                        placeholder="Tuliskan jawaban Anda di sini..."
-                        data-question-id="{{ $question->id }}"
-                    >{{ $answer->answer_text ?? '' }}</textarea>
-                @endif
-
-                <div class="flex items-center justify-between mt-2">
-                    <span class="save-status text-xs text-gray-400" id="status-{{ $question->id }}">
-                        @if($answered) ✅ Tersimpan @else Belum dijawab @endif
-                    </span>
-                    <button
-                        onclick="saveAnswer({{ $question->id }})"
-                        class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg transition font-semibold">
-                        💾 Simpan
-                    </button>
-                </div>
+            {{-- Selesai Button --}}
+            <div class="mt-8 bg-white border-2 border-gray-200 rounded-2xl p-6 text-center shadow-sm">
+                <h2 class="font-bold text-gray-800 mb-1">Selesai Mengerjakan?</h2>
+                <p class="text-sm text-gray-500 mb-4">Pastikan semua jawaban sudah tersimpan sebelum klik Selesai.</p>
+                <a href="{{ route('ujian.selesai', $exam->code) }}"
+                   onclick="return confirm('Apakah Anda yakin ingin mengakhiri ujian? Tindakan ini tidak dapat dibatalkan.')"
+                   class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl transition text-sm shadow-md">
+                    🏁 Selesai Ujian
+                </a>
             </div>
         </div>
-    @endforeach
-
-    {{-- Selesai Button --}}
-    <div class="mt-8 bg-white border-2 border-gray-200 rounded-2xl p-6 text-center shadow-sm">
-        <h2 class="font-bold text-gray-800 mb-1">Selesai Mengerjakan?</h2>
-        <p class="text-sm text-gray-500 mb-4">Pastikan semua jawaban sudah tersimpan sebelum klik Selesai.</p>
-        <a href="{{ route('ujian.selesai', $exam->code) }}"
-           onclick="return confirm('Apakah Anda yakin ingin mengakhiri ujian? Tindakan ini tidak dapat dibatalkan.')"
-           class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl transition text-sm shadow-md">
-            🏁 Selesai Ujian
-        </a>
     </div>
 
 </div>
@@ -169,9 +238,14 @@
 <script>
 const CSRF       = document.querySelector('meta[name="csrf-token"]').content;
 const EXAM_CODE  = '{{ $exam->code }}';
+const FINISH_URL = '{{ route("ujian.selesai", $exam->code) }}';
 let   elapsed    = {{ $session->elapsed_seconds }};
 let   timerStart = Date.now();
 const EXAM_DURATION = {{ $exam->duration_minutes * 60 }};
+
+const cards = Array.from(document.querySelectorAll('.question-card'));
+const navButtons = Array.from(document.querySelectorAll('.nav-question'));
+let currentIndex = 0;
 
 // ─── Timer ──────────────────────────────────────────────
 function formatTime(sec) {
@@ -203,7 +277,7 @@ function updateTimer() {
         if (remaining === 0) {
             clearInterval(timerInterval);
             alert('⏰ Waktu ujian telah habis! Anda akan diarahkan ke halaman submit.');
-            window.location.href = '{{ route("ujian.selesai", $exam->code) }}';
+            window.location.href = FINISH_URL;
         }
     }
 }
@@ -222,6 +296,98 @@ setInterval(() => {
     });
 }, 30000);
 
+// ─── Navigasi soal ───────────────────────────────────────
+function isAnsweredQuestion(questionId) {
+    const textarea = document.getElementById('answer-' + questionId);
+    if (textarea) return textarea.value.trim() !== '';
+
+    const checked = document.querySelector(`input[name="option_${questionId}"]:checked`);
+    return !!checked;
+}
+
+function refreshNav() {
+    navButtons.forEach((btn, index) => {
+        const questionId = parseInt(btn.dataset.questionId);
+        btn.classList.toggle('answered', isAnsweredQuestion(questionId));
+        btn.classList.toggle('current', index === currentIndex);
+    });
+
+    updateAnsweredCount();
+
+    const position = document.getElementById('position-indicator');
+    if (position) position.textContent = `Soal ${currentIndex + 1} dari ${cards.length}`;
+
+    const prev = document.getElementById('prev-btn');
+    const next = document.getElementById('next-btn');
+
+    if (prev) {
+        prev.disabled = currentIndex === 0;
+        prev.classList.toggle('opacity-50', currentIndex === 0);
+        prev.classList.toggle('cursor-not-allowed', currentIndex === 0);
+    }
+
+    if (next) {
+        if (currentIndex === cards.length - 1) {
+            next.textContent = 'Selesai Ujian →';
+            next.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            next.classList.add('bg-red-600', 'hover:bg-red-700');
+        } else {
+            next.textContent = 'Lanjut →';
+            next.classList.remove('bg-red-600', 'hover:bg-red-700');
+            next.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }
+    }
+}
+
+function showQuestion(index, scroll = true) {
+    if (index < 0 || index >= cards.length) return;
+
+    currentIndex = index;
+    cards.forEach((card, i) => card.classList.toggle('hidden', i !== index));
+    history.replaceState(null, '', '#soal-' + (index + 1));
+    refreshNav();
+
+    if (scroll) {
+        document.getElementById('question-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function saveCurrentIfNeeded() {
+    const card = cards[currentIndex];
+    if (!card) return;
+
+    const questionId = parseInt(card.id.replace('card-', ''));
+    const textarea = document.getElementById('answer-' + questionId);
+
+    if (textarea && textarea.value.trim() !== '') {
+        saveAnswer(questionId);
+    }
+}
+
+function goToQuestion(index) {
+    if (index === currentIndex) return;
+    saveCurrentIfNeeded();
+    showQuestion(index);
+}
+
+function goPrev() {
+    if (currentIndex <= 0) return;
+    saveCurrentIfNeeded();
+    showQuestion(currentIndex - 1);
+}
+
+function goNext() {
+    if (currentIndex >= cards.length - 1) {
+        if (confirm('Apakah Anda yakin ingin mengakhiri ujian? Tindakan ini tidak dapat dibatalkan.')) {
+            window.location.href = FINISH_URL;
+        }
+        return;
+    }
+
+    saveCurrentIfNeeded();
+    showQuestion(currentIndex + 1);
+}
+
 // ─── Auto-save on blur ───────────────────────────────────
 document.querySelectorAll('.answer-textarea').forEach(textarea => {
     textarea.addEventListener('blur', () => {
@@ -229,13 +395,16 @@ document.querySelectorAll('.answer-textarea').forEach(textarea => {
     });
     textarea.addEventListener('input', () => {
         const qid = parseInt(textarea.dataset.questionId);
-        document.getElementById('status-' + qid).textContent = '⏳ Belum disimpan...';
+        const statusEl = document.getElementById('status-' + qid);
+        if (statusEl) {
+            statusEl.textContent = '⏳ Belum disimpan...';
+            statusEl.className = 'save-status text-xs text-gray-400';
+        }
     });
 });
 
 // ─── Select Option (PG) ──────────────────────────────────
 function selectOption(questionId, letter) {
-    // Update visual
     document.querySelectorAll(`[id^="option-${questionId}-"]`).forEach(el => {
         el.classList.remove('border-blue-500', 'bg-blue-50');
         el.classList.add('border-gray-200');
@@ -246,7 +415,6 @@ function selectOption(questionId, letter) {
         selected.classList.remove('border-gray-200');
     }
 
-    // Auto-save
     saveAnswer(questionId, letter);
 }
 
@@ -268,7 +436,7 @@ async function saveAnswer(questionId, selectedOption = null) {
         if (checked) body.selected_option = checked.value;
     }
 
-    statusEl.textContent = '💾 Menyimpan...';
+    if (statusEl) statusEl.textContent = '💾 Menyimpan...';
 
     try {
         const res = await fetch(`/ujian/${EXAM_CODE}/jawab`, {
@@ -279,34 +447,40 @@ async function saveAnswer(questionId, selectedOption = null) {
 
         const data = await res.json();
         if (data.success) {
-            statusEl.textContent = '✅ Tersimpan';
-            statusEl.className = 'save-status text-xs text-green-600';
-            card.classList.add('border-green-400');
-            card.classList.remove('border-gray-200');
-            if (textarea) {
-                if (textarea.value.trim() !== '') {
-                    textarea.classList.add('border-green-400', 'bg-green-50');
-                    textarea.classList.remove('border-gray-300');
-                }
+            if (statusEl) {
+                statusEl.textContent = '✅ Tersimpan';
+                statusEl.className = 'save-status text-xs text-green-600';
             }
-            updateAnsweredCount();
+            if (card) {
+                card.classList.add('border-green-400');
+                card.classList.remove('border-gray-200');
+            }
+            if (textarea && textarea.value.trim() !== '') {
+                textarea.classList.add('border-green-400', 'bg-green-50');
+                textarea.classList.remove('border-gray-300');
+            }
+            refreshNav();
         } else {
-            statusEl.textContent = '❌ Gagal disimpan';
+            if (statusEl) {
+                statusEl.textContent = '❌ Gagal disimpan';
+                statusEl.className = 'save-status text-xs text-red-600';
+            }
+        }
+    } catch (e) {
+        if (statusEl) {
+            statusEl.textContent = '❌ Error jaringan';
             statusEl.className = 'save-status text-xs text-red-600';
         }
-    } catch(e) {
-        statusEl.textContent = '❌ Error jaringan';
-        statusEl.className = 'save-status text-xs text-red-600';
     }
 }
 
 function updateAnsweredCount() {
     let filled = 0;
-    // Count textareas
+
     document.querySelectorAll('.answer-textarea').forEach(t => {
         if (t.value.trim() !== '') filled++;
     });
-    // Count PG that have a checked option but no textarea
+
     document.querySelectorAll('.option-radio').forEach(radio => {
         if (radio.checked) {
             const qid = radio.dataset.questionId;
@@ -314,10 +488,31 @@ function updateAnsweredCount() {
             if (!textarea) filled++;
         }
     });
-    document.getElementById('answered-count').textContent = filled;
+
+    const counter = document.getElementById('answered-count');
+    if (counter) counter.textContent = filled;
+
+    const sidebarCounter = document.getElementById('answered-count-sidebar');
+    if (sidebarCounter) sidebarCounter.textContent = filled;
 }
 
-// ─── Before unload: sync timer ────────────────────────────
+// ─── Init navigasi ───────────────────────────────────────
+(function initNavigation() {
+    if (!cards.length) return;
+
+    const match = location.hash.match(/^#soal-(\d+)$/);
+    if (match) {
+        const index = parseInt(match[1]) - 1;
+        if (index >= 0 && index < cards.length) {
+            currentIndex = index;
+        }
+    }
+
+    cards.forEach((card, index) => card.classList.toggle('hidden', index !== currentIndex));
+    refreshNav();
+})();
+
+// ─── Before unload: sync timer ───────────────────────────
 window.addEventListener('beforeunload', () => {
     const delta = Math.floor((Date.now() - timerStart) / 1000);
     const current = elapsed + delta;

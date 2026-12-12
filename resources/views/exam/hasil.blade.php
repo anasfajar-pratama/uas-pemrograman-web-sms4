@@ -116,8 +116,12 @@
                     </div>
                     <div class="bg-gray-50 border rounded-lg px-3 py-2 text-sm text-gray-700 whitespace-pre-line max-h-28 overflow-y-auto">
                         @if($answer->question->type === 'pilihan_ganda')
-                            <span class="font-bold text-blue-700">{{ $answer->selected_option ?? '-' }}.</span>
-                            {{ $answer->answer_text ?: '(tidak dijawab)' }}
+                            @if($answer->selected_option)
+                                <span class="font-bold text-blue-700">{{ $answer->selected_option }}.</span>
+                                {{ $answer->selected_option_text ?? '(opsi tidak ditemukan)' }}
+                            @else
+                                <span class="text-gray-400">(tidak dijawab)</span>
+                            @endif
                         @else
                             {{ $answer->answer_text ?: '(tidak dijawab)' }}
                         @endif

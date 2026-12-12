@@ -39,7 +39,10 @@
       "Shell(php artisan serve --host=127.0.0.1 --port=8125)",
       "Shell(php artisan serve --host=127.0.0.1 --port=8126)",
       "Shell(php artisan serve --host=127.0.0.1 --port=8127)",
-      "Shell(php artisan serve --host=127.0.0.1 --port=8128)"
+      "Shell(php artisan serve --host=127.0.0.1 --port=8128)",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8129)",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8130)",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8131)"
     ],
     "deny": [],
     "defaultMode": "default"

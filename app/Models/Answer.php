@@ -24,6 +24,15 @@ class Answer extends Model
         return $this->belongsTo(Question::class);
     }
 
+    public function getSelectedOptionTextAttribute(): ?string
+    {
+        if (!$this->selected_option || $this->question?->type !== 'pilihan_ganda') {
+            return null;
+        }
+
+        return $this->question->options[$this->selected_option] ?? null;
+    }
+
     public function calculateEstimatedScore(): float
     {
         $question = $this->question;
@@ -33,13 +42,27 @@ class Answer extends Model
             return $this->selected_option === $question->answer_key ? $maxPoints : 0;
         }
 
-        // isian & coding: keyword matching
-        $keywords = $question->keywords ?? [];
-        if (empty($keywords) || empty($this->answer_text)) {
+        // isian & coding
+        $answerText = trim((string) $this->answer_text);
+        if ($answerText === '') {
             return 0;
         }
 
-        $answerLower = mb_strtolower($this->answer_text);
+        // Jawaban yang persis sama dengan kunci mendapat nilai penuh.
+        $exactMatch = $question->type === 'isian'
+            ? $this->normalizeText($answerText, true) === $this->normalizeText((string) $question->answer_key, true)
+            : $this->normalizeText($answerText) === $this->normalizeText((string) $question->answer_key);
+
+        if ($exactMatch) {
+            return $maxPoints;
+        }
+
+        $keywords = $question->keywords ?? [];
+        if (empty($keywords)) {
+            return 0;
+        }
+
+        $answerLower = mb_strtolower($answerText);
         $matched = 0;
 
         foreach ($keywords as $kw) {
@@ -61,5 +84,17 @@ class Answer extends Model
         }
 
         return 0;
+    }
+
+    private function normalizeText(string $text, bool $stripPunctuation = false): string
+    {
+        $text = mb_strtolower(trim($text));
+        $text = preg_replace('/\s+/u', ' ', $text);
+
+        if ($stripPunctuation) {
+            $text = preg_replace('/[^\p{L}\p{N}\s]/u', '', $text);
+        }
+
+        return trim($text);
     }
 }

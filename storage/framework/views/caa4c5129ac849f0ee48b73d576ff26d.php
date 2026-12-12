@@ -120,9 +120,13 @@
                     </div>
                     <div class="bg-gray-50 border rounded-lg px-3 py-2 text-sm text-gray-700 whitespace-pre-line max-h-28 overflow-y-auto">
                         <?php if($answer->question->type === 'pilihan_ganda'): ?>
-                            <span class="font-bold text-blue-700"><?php echo e($answer->selected_option ?? '-'); ?>.</span>
-                            <?php echo e($answer->answer_text ?: '(tidak dijawab)'); ?>
+                            <?php if($answer->selected_option): ?>
+                                <span class="font-bold text-blue-700"><?php echo e($answer->selected_option); ?>.</span>
+                                <?php echo e($answer->selected_option_text ?? '(opsi tidak ditemukan)'); ?>
 
+                            <?php else: ?>
+                                <span class="text-gray-400">(tidak dijawab)</span>
+                            <?php endif; ?>
                         <?php else: ?>
                             <?php echo e($answer->answer_text ?: '(tidak dijawab)'); ?>
 

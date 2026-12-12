@@ -124,8 +124,18 @@
                 <div class="p-4">
                     <div class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">Jawaban Mahasiswa</div>
                     <div class="text-sm text-gray-700 whitespace-pre-line leading-relaxed min-h-12">
-                        <?php echo e($answer?->answer_text ?: '(tidak dijawab)'); ?>
+                        <?php if($answer && $answer->question->type === 'pilihan_ganda'): ?>
+                            <?php if($answer->selected_option): ?>
+                                <span class="font-bold text-blue-700"><?php echo e($answer->selected_option); ?>.</span>
+                                <?php echo e($answer->selected_option_text ?? '(opsi tidak ditemukan)'); ?>
 
+                            <?php else: ?>
+                                <span class="text-gray-400">(tidak dijawab)</span>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?php echo e($answer?->answer_text ?: '(tidak dijawab)'); ?>
+
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -133,8 +143,17 @@
                 <div class="p-4 bg-green-50">
                     <div class="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">✅ Kunci Jawaban</div>
                     <div class="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
-                        <?php echo e($question->answer_key); ?>
+                        <?php if($question->type === 'pilihan_ganda'): ?>
+                            <?php
+                                $keyLetter = strtoupper(trim((string) $question->answer_key));
+                                $keyText = $question->options[$keyLetter] ?? null;
+                            ?>
+                            <?php echo e($keyText ? $keyLetter . '. ' . $keyText : $question->answer_key); ?>
 
+                        <?php else: ?>
+                            <?php echo e($question->answer_key); ?>
+
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
